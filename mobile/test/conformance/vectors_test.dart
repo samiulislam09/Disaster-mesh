@@ -29,10 +29,10 @@ void main() {
   final identityVectors = {for (final i in section('identities')) i['id'] as String: i};
 
   Future<LocalIdentity> identity(String id) => LocalIdentity.fromSeeds(
-        crypto,
-        edSeed: hexDecode(identityVectors[id]!['edSeed'] as String),
-        xSeed: hexDecode(identityVectors[id]!['xSeed'] as String),
-      );
+    crypto,
+    edSeed: hexDecode(identityVectors[id]!['edSeed'] as String),
+    xSeed: hexDecode(identityVectors[id]!['xSeed'] as String),
+  );
 
   group('identities', () {
     for (final v in section('identities')) {
@@ -111,8 +111,12 @@ void main() {
           );
           expect(hexEncode(opened!), sealed['plaintext']);
         }
-        final rebuilt =
-            await Envelope.seal(crypto: crypto, author: author, header: header, payload: payload);
+        final rebuilt = await Envelope.seal(
+          crypto: crypto,
+          author: author,
+          header: header,
+          payload: payload,
+        );
         expect(hexEncode(rebuilt.encode()), v['encoded']);
 
         final frame = Frame.decode(hexDecode(v['frame'] as String)) as EnvelopeFrame;
@@ -295,7 +299,9 @@ void main() {
           );
         }
         for (final id in (v['blockedSenderIds'] as List).cast<String>()) {
-          await node.db.into(node.db.contacts).insert(
+          await node.db
+              .into(node.db.contacts)
+              .insert(
                 ContactsCompanion.insert(
                   deviceId: id,
                   edPublic: Uint8List(32),

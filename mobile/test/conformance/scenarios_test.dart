@@ -77,25 +77,26 @@ void main() {
           case 'send_dm':
             final from = step['from'] as String;
             ids[step['id'] as String] = await mesh[from].engine.sendDirectMessage(
-                  mesh[step['to'] as String].id,
-                  step['text'] as String,
-                  ttl: ttl,
-                  maxHops: maxHops,
-                );
+              mesh[step['to'] as String].id,
+              step['text'] as String,
+              ttl: ttl,
+              maxHops: maxHops,
+            );
             kinds[step['id'] as String] = 'dm';
             authors[step['id'] as String] = from;
           case 'send_sos':
             final from = step['from'] as String;
             ids[step['id'] as String] = await mesh[from].engine.sendSos(
-                  category: SosCategory.other,
-                  ttl: ttl,
-                  maxHops: maxHops,
-                );
+              category: SosCategory.other,
+              ttl: ttl,
+              maxHops: maxHops,
+            );
             kinds[step['id'] as String] = 'sos';
             authors[step['id'] as String] = from;
           case 'cancel_sos':
-            ids[step['id'] as String] =
-                await mesh[step['from'] as String].engine.cancelSos(ids[step['sos']]!);
+            ids[step['id'] as String] = await mesh[step['from'] as String].engine.cancelSos(
+              ids[step['sos']]!,
+            );
             kinds[step['id'] as String] = 'other';
           case 'forge_cancel_sos':
             // The forger signs with its own key and hands the envelope to
@@ -127,7 +128,8 @@ void main() {
             final id = ids[label]!;
             final bool received;
             if (kinds[label] == 'dm') {
-              received = (await node.messages()).where((m) => m.id == id && !m.outgoing).length == 1;
+              received =
+                  (await node.messages()).where((m) => m.id == id && !m.outgoing).length == 1;
             } else if (kinds[label] == 'sos') {
               received = await node.store.emergency(id) != null && authors[label] != node.name;
             } else {
@@ -146,8 +148,7 @@ void main() {
             );
           case 'expect_sos_status':
             final alert = await mesh[step['node'] as String].store.emergency(ids[step['sos']]!);
-            final status =
-                alert == null ? 'UNKNOWN' : sosNames[SosStatus.fromCode(alert.status)!];
+            final status = alert == null ? 'UNKNOWN' : sosNames[SosStatus.fromCode(alert.status)!];
             expect(status, step['status'], reason: where);
           default:
             fail('unknown op in $where');

@@ -246,7 +246,9 @@ class MeshEngine {
       await _close(s, disconnectTransport: true, reason: 'stopped');
     }
     for (final sub in _subs) {
-      await sub.cancel();
+      // Not awaited: these are broadcast subscriptions, cancellation takes
+      // effect immediately.
+      unawaited(sub.cancel());
     }
     _subs.clear();
     try {
@@ -919,8 +921,8 @@ class MeshEngine {
           );
           if (clear == null) {
             effects
-            ..undecryptable = true
-            ..persist = () => store.logEvent('undecryptable_message', now, peerId: senderId);
+              ..undecryptable = true
+              ..persist = () => store.logEvent('undecryptable_message', now, peerId: senderId);
             break;
           }
           final p = PrivateLocationBody.decode(clear);

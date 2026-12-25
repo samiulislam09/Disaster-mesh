@@ -45,11 +45,11 @@ class MeshController extends Notifier<MeshUiState> {
 
   @override
   MeshUiState build() {
-    ref.onDispose(() async {
+    ref.onDispose(() {
       for (final s in _subs) {
-        await s.cancel();
+        unawaited(s.cancel());
       }
-      await _engine?.dispose();
+      unawaited(_engine?.dispose());
     });
     return const MeshUiState();
   }
