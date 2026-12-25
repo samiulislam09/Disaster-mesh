@@ -29,6 +29,8 @@ export class Controller {
   running = false;
   speed = 1;
   selectedNode: number | null = null;
+  /** Counts explicit node selections, so the details panel can switch to the node tab. */
+  selectionSeq = 0;
   selectedMessage: string | null = null;
   followLatest = true;
   tool: Tool = 'select';
@@ -197,6 +199,7 @@ export class Controller {
   // ---- selection and tools ----
   selectNode(index: number | null): void {
     this.selectedNode = index;
+    if (index !== null) this.selectionSeq++;
     this.notify();
   }
 
@@ -247,6 +250,7 @@ export class Controller {
       this.tool = 'select';
     } else {
       this.selectedNode = index;
+      this.selectionSeq++;
     }
     this.notify();
   }

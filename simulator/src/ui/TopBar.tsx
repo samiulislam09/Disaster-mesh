@@ -20,7 +20,10 @@ export function TopBar() {
           <Button variant="primary" onClick={() => c.toggle()} title="Pause / resume (Space)">
             {c.running ? 'Pause' : 'Run'}
           </Button>
-          <Button onClick={() => c.step()} title="Process exactly one event">
+          <Button
+            onClick={() => c.step()}
+            title="Process exactly one event. Simulated time jumps to that event, which can be far ahead when the network is idle."
+          >
             Step
           </Button>
           <Button onClick={() => c.reset()} title="Rebuild the network from the seed and settings">

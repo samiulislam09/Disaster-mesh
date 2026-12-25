@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { ROLE_LEGEND, roleColor, COLORS } from './colors';
 import { Controller } from './controller';
 import { Inspector } from './Inspector';
@@ -15,6 +15,14 @@ type Tab = 'node' | 'messages' | 'metrics';
 export function App() {
   const [controller] = useState(() => new Controller());
   const [tab, setTab] = useState<Tab>('node');
+  // Picking a node on the canvas (or a peer in the inspector) shows that node,
+  // whichever tab was open.
+  const selectionSeq = useSyncExternalStore(controller.subscribe, () => controller.selectionSeq);
+  const [seenSelection, setSeenSelection] = useState(selectionSeq);
+  if (selectionSeq !== seenSelection) {
+    setSeenSelection(selectionSeq);
+    setTab('node');
+  }
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {

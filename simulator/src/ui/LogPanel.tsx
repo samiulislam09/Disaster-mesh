@@ -47,6 +47,7 @@ export function LogPanel() {
     }
     return true;
   };
+  const filtered = Boolean(kinds || (onlyNode && c.selectedNode !== null) || (onlyMessage && c.selectedMessage) || q);
   // Newest first; scan backwards so large logs stay cheap.
   const rows: LogEntry[] = [];
   for (let i = sim.log.length - 1; i >= 0 && rows.length < MAX_ROWS; i--) {
@@ -86,6 +87,7 @@ export function LogPanel() {
           className="w-36 rounded border border-line bg-bg px-1.5 py-0.5 text-xs"
         />
         <span className="ml-auto text-muted tabular">
+          {filtered ? `${rows.length}${rows.length >= MAX_ROWS ? '+' : ''} matching of ` : ''}
           {sim.log.length} entries{sim.logDropped > 0 ? ` (+${sim.logDropped} older dropped)` : ''} · newest first
         </span>
       </div>
