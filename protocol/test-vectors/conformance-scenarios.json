@@ -1,0 +1,388 @@
+{
+  "version": 1,
+  "description": "Routing conformance scenarios for DMP v1, run by both the simulator (simulator/tests/conformance.test.ts) and the mobile app. Semantics: nodes start with no links; `link`/`unlink` change connectivity (links are ideal: no loss, small fixed delay); every node knows every other node's identity card. `advance` moves virtual time by `ms`. `id` is a scenario-local label for the created message; `sos` refers to the label of an SOS_ALERT. Optional `maxHops` and `ttlMs` on send_dm/send_sos override the defaults. `fail` powers a node off (its links drop, its relay store survives); `recover` brings it back with the links that are still configured. expect_received: for a direct message, the addressed node decrypted and displayed it exactly once (value true) or never (false); for a broadcast, the node accepted and processed it exactly once (true) or never (false). expect_state: the author's delivery state of a direct message (spec section 10). expect_holds: the message body is currently in the node's relay store. expect_sos_status: the node's local status of the emergency, or UNKNOWN if it has never seen the SOS_ALERT. forge_cancel_sos: `from` signs an SOS_CANCEL for someone else's SOS with its own key. Advances are generous on purpose; outcomes must not depend on exact timing.",
+  "scenarios": [
+    {
+      "name": "direct-delivery",
+      "description": "Two linked nodes: a direct message is delivered and acknowledged.",
+      "nodes": ["A", "B"],
+      "steps": [
+        {"op": "link", "a": "A", "b": "B"},
+        {"op": "advance", "ms": 3000},
+        {"op": "send_dm", "from": "A", "to": "B", "text": "hello", "id": "m1"},
+        {"op": "advance", "ms": 5000},
+        {"op": "expect_received", "node": "B", "id": "m1", "value": true},
+        {"op": "expect_state", "id": "m1", "state": "DELIVERED"}
+      ]
+    },
+    {
+      "name": "linear-3",
+      "description": "A-B-C: the message crosses one relay; the relay drops the body once it sees the delivery ack.",
+      "nodes": ["A", "B", "C"],
+      "steps": [
+        {"op": "link", "a": "A", "b": "B"},
+        {"op": "link", "a": "B", "b": "C"},
+        {"op": "advance", "ms": 3000},
+        {"op": "send_dm", "from": "A", "to": "C", "text": "hello", "id": "m1"},
+        {"op": "advance", "ms": 5000},
+        {"op": "expect_received", "node": "C", "id": "m1", "value": true},
+        {"op": "expect_state", "id": "m1", "state": "DELIVERED"},
+        {"op": "expect_holds", "node": "B", "id": "m1", "value": false}
+      ]
+    },
+    {
+      "name": "multi-hop-4",
+      "description": "A-B-C-D: delivery over two relays, and a reply in the opposite direction.",
+      "nodes": ["A", "B", "C", "D"],
+      "steps": [
+        {"op": "link", "a": "A", "b": "B"},
+        {"op": "link", "a": "B", "b": "C"},
+        {"op": "link", "a": "C", "b": "D"},
+        {"op": "advance", "ms": 3000},
+        {"op": "send_dm", "from": "A", "to": "D", "text": "over two relays", "id": "m1"},
+        {"op": "advance", "ms": 8000},
+        {"op": "expect_received", "node": "D", "id": "m1", "value": true},
+        {"op": "expect_state", "id": "m1", "state": "DELIVERED"},
+        {"op": "send_dm", "from": "D", "to": "A", "text": "reply", "id": "m2"},
+        {"op": "advance", "ms": 8000},
+        {"op": "expect_received", "node": "A", "id": "m2", "value": true},
+        {"op": "expect_state", "id": "m2", "state": "DELIVERED"}
+      ]
+    },
+    {
+      "name": "ring-duplicates",
+      "description": "Six nodes in a cycle: a broadcast travels both ways round; every node processes it exactly once and the copies that meet are rejected as duplicates.",
+      "nodes": ["A", "B", "C", "D", "E", "F"],
+      "steps": [
+        {"op": "link", "a": "A", "b": "B"},
+        {"op": "link", "a": "B", "b": "C"},
+        {"op": "link", "a": "C", "b": "D"},
+        {"op": "link", "a": "D", "b": "E"},
+        {"op": "link", "a": "E", "b": "F"},
+        {"op": "link", "a": "F", "b": "A"},
+        {"op": "advance", "ms": 3000},
+        {"op": "send_sos", "from": "A", "id": "s1"},
+        {"op": "advance", "ms": 8000},
+        {"op": "expect_received", "node": "B", "id": "s1", "value": true},
+        {"op": "expect_received", "node": "C", "id": "s1", "value": true},
+        {"op": "expect_received", "node": "D", "id": "s1", "value": true},
+        {"op": "expect_received", "node": "E", "id": "s1", "value": true},
+        {"op": "expect_received", "node": "F", "id": "s1", "value": true},
+        {"op": "expect_sos_status", "node": "A", "sos": "s1", "status": "ACTIVE"},
+        {"op": "expect_sos_status", "node": "B", "sos": "s1", "status": "ACTIVE"},
+        {"op": "expect_sos_status", "node": "C", "sos": "s1", "status": "ACTIVE"},
+        {"op": "expect_sos_status", "node": "D", "sos": "s1", "status": "ACTIVE"},
+        {"op": "expect_sos_status", "node": "E", "sos": "s1", "status": "ACTIVE"},
+        {"op": "expect_sos_status", "node": "F", "sos": "s1", "status": "ACTIVE"}
+      ]
+    },
+    {
+      "name": "diamond-duplicates",
+      "description": "A reaches D over two disjoint relays (B and C): D receives the direct message exactly once.",
+      "nodes": ["A", "B", "C", "D"],
+      "steps": [
+        {"op": "link", "a": "A", "b": "B"},
+        {"op": "link", "a": "A", "b": "C"},
+        {"op": "link", "a": "B", "b": "D"},
+        {"op": "link", "a": "C", "b": "D"},
+        {"op": "advance", "ms": 3000},
+        {"op": "send_dm", "from": "A", "to": "D", "text": "two paths", "id": "m1"},
+        {"op": "advance", "ms": 8000},
+        {"op": "expect_received", "node": "D", "id": "m1", "value": true},
+        {"op": "expect_state", "id": "m1", "state": "DELIVERED"},
+        {"op": "expect_holds", "node": "B", "id": "m1", "value": false},
+        {"op": "expect_holds", "node": "C", "id": "m1", "value": false}
+      ]
+    },
+    {
+      "name": "hop-limit-broadcast",
+      "description": "Chain of five with maxHops 2: the author transmits with hopCount 0, B forwards with 1, C with 2; D accepts hopCount 2 but may not forward, so E never receives it.",
+      "nodes": ["A", "B", "C", "D", "E"],
+      "steps": [
+        {"op": "link", "a": "A", "b": "B"},
+        {"op": "link", "a": "B", "b": "C"},
+        {"op": "link", "a": "C", "b": "D"},
+        {"op": "link", "a": "D", "b": "E"},
+        {"op": "advance", "ms": 3000},
+        {"op": "send_sos", "from": "A", "id": "s1", "maxHops": 2},
+        {"op": "advance", "ms": 10000},
+        {"op": "expect_received", "node": "B", "id": "s1", "value": true},
+        {"op": "expect_received", "node": "C", "id": "s1", "value": true},
+        {"op": "expect_received", "node": "D", "id": "s1", "value": true},
+        {"op": "expect_received", "node": "E", "id": "s1", "value": false},
+        {"op": "expect_sos_status", "node": "D", "sos": "s1", "status": "ACTIVE"},
+        {"op": "expect_sos_status", "node": "E", "sos": "s1", "status": "UNKNOWN"}
+      ]
+    },
+    {
+      "name": "hop-limit-direct",
+      "description": "Chain of five, direct message to the far end with maxHops 2: it stops at D, which holds it but cannot forward it.",
+      "nodes": ["A", "B", "C", "D", "E"],
+      "steps": [
+        {"op": "link", "a": "A", "b": "B"},
+        {"op": "link", "a": "B", "b": "C"},
+        {"op": "link", "a": "C", "b": "D"},
+        {"op": "link", "a": "D", "b": "E"},
+        {"op": "advance", "ms": 3000},
+        {"op": "send_dm", "from": "A", "to": "E", "text": "too far", "id": "m1", "maxHops": 2},
+        {"op": "advance", "ms": 10000},
+        {"op": "expect_received", "node": "E", "id": "m1", "value": false},
+        {"op": "expect_state", "id": "m1", "state": "FORWARDED"},
+        {"op": "expect_holds", "node": "D", "id": "m1", "value": true},
+        {"op": "send_dm", "from": "A", "to": "D", "text": "within reach", "id": "m2", "maxHops": 2},
+        {"op": "advance", "ms": 10000},
+        {"op": "expect_received", "node": "D", "id": "m2", "value": true},
+        {"op": "expect_state", "id": "m2", "state": "DELIVERED"}
+      ]
+    },
+    {
+      "name": "expiration-while-partitioned",
+      "description": "The recipient is unreachable for longer than the message lifetime: the relay drops the body, the author reports EXPIRED, and a later connection delivers nothing.",
+      "nodes": ["A", "B", "C"],
+      "steps": [
+        {"op": "link", "a": "A", "b": "B"},
+        {"op": "advance", "ms": 3000},
+        {"op": "send_dm", "from": "A", "to": "C", "text": "short lived", "id": "m1", "ttlMs": 30000},
+        {"op": "advance", "ms": 5000},
+        {"op": "expect_holds", "node": "B", "id": "m1", "value": true},
+        {"op": "expect_state", "id": "m1", "state": "FORWARDED"},
+        {"op": "advance", "ms": 60000},
+        {"op": "expect_holds", "node": "B", "id": "m1", "value": false},
+        {"op": "expect_state", "id": "m1", "state": "EXPIRED"},
+        {"op": "link", "a": "B", "b": "C"},
+        {"op": "advance", "ms": 5000},
+        {"op": "expect_received", "node": "C", "id": "m1", "value": false},
+        {"op": "expect_state", "id": "m1", "state": "EXPIRED"}
+      ]
+    },
+    {
+      "name": "disconnected-recipient-reconnects",
+      "description": "The recipient is offline when the message is sent and connects later.",
+      "nodes": ["A", "B", "C"],
+      "steps": [
+        {"op": "link", "a": "A", "b": "B"},
+        {"op": "advance", "ms": 3000},
+        {"op": "send_dm", "from": "A", "to": "C", "text": "see you later", "id": "m1"},
+        {"op": "advance", "ms": 5000},
+        {"op": "expect_received", "node": "C", "id": "m1", "value": false},
+        {"op": "expect_state", "id": "m1", "state": "FORWARDED"},
+        {"op": "expect_holds", "node": "B", "id": "m1", "value": true},
+        {"op": "link", "a": "B", "b": "C"},
+        {"op": "advance", "ms": 5000},
+        {"op": "expect_received", "node": "C", "id": "m1", "value": true},
+        {"op": "expect_state", "id": "m1", "state": "DELIVERED"},
+        {"op": "expect_holds", "node": "B", "id": "m1", "value": false}
+      ]
+    },
+    {
+      "name": "store-and-forward-sender-gone",
+      "description": "A hands the message to B and disappears. B later meets C and delivers it. A only learns of the delivery when it comes back and B hands over the ack.",
+      "nodes": ["A", "B", "C"],
+      "steps": [
+        {"op": "link", "a": "A", "b": "B"},
+        {"op": "advance", "ms": 3000},
+        {"op": "send_dm", "from": "A", "to": "C", "text": "carried by B", "id": "m1"},
+        {"op": "advance", "ms": 5000},
+        {"op": "expect_holds", "node": "B", "id": "m1", "value": true},
+        {"op": "unlink", "a": "A", "b": "B"},
+        {"op": "fail", "node": "A"},
+        {"op": "advance", "ms": 2000},
+        {"op": "link", "a": "B", "b": "C"},
+        {"op": "advance", "ms": 5000},
+        {"op": "expect_received", "node": "C", "id": "m1", "value": true},
+        {"op": "expect_holds", "node": "B", "id": "m1", "value": false},
+        {"op": "expect_state", "id": "m1", "state": "FORWARDED"},
+        {"op": "unlink", "a": "B", "b": "C"},
+        {"op": "recover", "node": "A"},
+        {"op": "link", "a": "A", "b": "B"},
+        {"op": "advance", "ms": 5000},
+        {"op": "expect_state", "id": "m1", "state": "DELIVERED"}
+      ]
+    },
+    {
+      "name": "partition-recovery",
+      "description": "Two islands (A-B and C-D). Messages and an SOS wait on each side and cross when the islands are joined.",
+      "nodes": ["A", "B", "C", "D"],
+      "steps": [
+        {"op": "link", "a": "A", "b": "B"},
+        {"op": "link", "a": "C", "b": "D"},
+        {"op": "advance", "ms": 3000},
+        {"op": "send_dm", "from": "A", "to": "D", "text": "east", "id": "m1"},
+        {"op": "send_dm", "from": "D", "to": "A", "text": "west", "id": "m2"},
+        {"op": "send_sos", "from": "A", "id": "s1"},
+        {"op": "advance", "ms": 8000},
+        {"op": "expect_received", "node": "D", "id": "m1", "value": false},
+        {"op": "expect_received", "node": "A", "id": "m2", "value": false},
+        {"op": "expect_received", "node": "C", "id": "s1", "value": false},
+        {"op": "expect_received", "node": "B", "id": "s1", "value": true},
+        {"op": "expect_holds", "node": "B", "id": "m1", "value": true},
+        {"op": "expect_holds", "node": "C", "id": "m2", "value": true},
+        {"op": "expect_sos_status", "node": "D", "sos": "s1", "status": "UNKNOWN"},
+        {"op": "link", "a": "B", "b": "C"},
+        {"op": "advance", "ms": 10000},
+        {"op": "expect_received", "node": "D", "id": "m1", "value": true},
+        {"op": "expect_received", "node": "A", "id": "m2", "value": true},
+        {"op": "expect_state", "id": "m1", "state": "DELIVERED"},
+        {"op": "expect_state", "id": "m2", "state": "DELIVERED"},
+        {"op": "expect_received", "node": "C", "id": "s1", "value": true},
+        {"op": "expect_received", "node": "D", "id": "s1", "value": true},
+        {"op": "expect_sos_status", "node": "D", "sos": "s1", "status": "ACTIVE"}
+      ]
+    },
+    {
+      "name": "no-redelivery-after-reconnect",
+      "description": "A link drops and comes back after delivery: nothing is delivered or processed a second time.",
+      "nodes": ["A", "B", "C"],
+      "steps": [
+        {"op": "link", "a": "A", "b": "B"},
+        {"op": "link", "a": "B", "b": "C"},
+        {"op": "advance", "ms": 3000},
+        {"op": "send_dm", "from": "A", "to": "C", "text": "once", "id": "m1"},
+        {"op": "send_sos", "from": "A", "id": "s1"},
+        {"op": "advance", "ms": 5000},
+        {"op": "expect_received", "node": "C", "id": "m1", "value": true},
+        {"op": "expect_received", "node": "C", "id": "s1", "value": true},
+        {"op": "unlink", "a": "B", "b": "C"},
+        {"op": "advance", "ms": 2000},
+        {"op": "link", "a": "B", "b": "C"},
+        {"op": "unlink", "a": "A", "b": "B"},
+        {"op": "advance", "ms": 2000},
+        {"op": "link", "a": "A", "b": "B"},
+        {"op": "advance", "ms": 5000},
+        {"op": "expect_received", "node": "C", "id": "m1", "value": true},
+        {"op": "expect_received", "node": "C", "id": "s1", "value": true},
+        {"op": "expect_received", "node": "B", "id": "s1", "value": true},
+        {"op": "expect_state", "id": "m1", "state": "DELIVERED"}
+      ]
+    },
+    {
+      "name": "node-failure-recovery",
+      "description": "The only relay is down when the message is created; it is delivered after the relay recovers.",
+      "nodes": ["A", "B", "C"],
+      "steps": [
+        {"op": "link", "a": "A", "b": "B"},
+        {"op": "link", "a": "B", "b": "C"},
+        {"op": "advance", "ms": 3000},
+        {"op": "fail", "node": "B"},
+        {"op": "advance", "ms": 1000},
+        {"op": "send_dm", "from": "A", "to": "C", "text": "wait for B", "id": "m1"},
+        {"op": "advance", "ms": 5000},
+        {"op": "expect_received", "node": "C", "id": "m1", "value": false},
+        {"op": "expect_state", "id": "m1", "state": "QUEUED"},
+        {"op": "recover", "node": "B"},
+        {"op": "advance", "ms": 8000},
+        {"op": "expect_received", "node": "C", "id": "m1", "value": true},
+        {"op": "expect_state", "id": "m1", "state": "DELIVERED"}
+      ]
+    },
+    {
+      "name": "sos-propagation-and-cancel",
+      "description": "An SOS reaches every node of a chain; the author's cancel then reaches every node too.",
+      "nodes": ["A", "B", "C", "D"],
+      "steps": [
+        {"op": "link", "a": "A", "b": "B"},
+        {"op": "link", "a": "B", "b": "C"},
+        {"op": "link", "a": "C", "b": "D"},
+        {"op": "advance", "ms": 3000},
+        {"op": "send_sos", "from": "A", "id": "s1"},
+        {"op": "advance", "ms": 8000},
+        {"op": "expect_received", "node": "B", "id": "s1", "value": true},
+        {"op": "expect_received", "node": "C", "id": "s1", "value": true},
+        {"op": "expect_received", "node": "D", "id": "s1", "value": true},
+        {"op": "expect_sos_status", "node": "A", "sos": "s1", "status": "ACTIVE"},
+        {"op": "expect_sos_status", "node": "B", "sos": "s1", "status": "ACTIVE"},
+        {"op": "expect_sos_status", "node": "C", "sos": "s1", "status": "ACTIVE"},
+        {"op": "expect_sos_status", "node": "D", "sos": "s1", "status": "ACTIVE"},
+        {"op": "cancel_sos", "from": "A", "sos": "s1", "id": "c1"},
+        {"op": "advance", "ms": 8000},
+        {"op": "expect_sos_status", "node": "A", "sos": "s1", "status": "CANCELLED"},
+        {"op": "expect_sos_status", "node": "B", "sos": "s1", "status": "CANCELLED"},
+        {"op": "expect_sos_status", "node": "C", "sos": "s1", "status": "CANCELLED"},
+        {"op": "expect_sos_status", "node": "D", "sos": "s1", "status": "CANCELLED"}
+      ]
+    },
+    {
+      "name": "unauthorized-cancel-ignored",
+      "description": "C signs an SOS_CANCEL for A's SOS with its own key. Nobody applies it; the author's own cancel still works afterwards.",
+      "nodes": ["A", "B", "C"],
+      "steps": [
+        {"op": "link", "a": "A", "b": "B"},
+        {"op": "link", "a": "B", "b": "C"},
+        {"op": "advance", "ms": 3000},
+        {"op": "send_sos", "from": "A", "id": "s1"},
+        {"op": "advance", "ms": 5000},
+        {"op": "expect_sos_status", "node": "C", "sos": "s1", "status": "ACTIVE"},
+        {"op": "forge_cancel_sos", "from": "C", "sos": "s1", "id": "x1"},
+        {"op": "advance", "ms": 8000},
+        {"op": "expect_sos_status", "node": "A", "sos": "s1", "status": "ACTIVE"},
+        {"op": "expect_sos_status", "node": "B", "sos": "s1", "status": "ACTIVE"},
+        {"op": "expect_sos_status", "node": "C", "sos": "s1", "status": "ACTIVE"},
+        {"op": "cancel_sos", "from": "A", "sos": "s1", "id": "c1"},
+        {"op": "advance", "ms": 8000},
+        {"op": "expect_sos_status", "node": "A", "sos": "s1", "status": "CANCELLED"},
+        {"op": "expect_sos_status", "node": "B", "sos": "s1", "status": "CANCELLED"},
+        {"op": "expect_sos_status", "node": "C", "sos": "s1", "status": "CANCELLED"}
+      ]
+    },
+    {
+      "name": "sos-store-and-forward",
+      "description": "An SOS raised while its author has a single neighbour is carried to a node that connects later, as is the later cancel.",
+      "nodes": ["A", "B", "C"],
+      "steps": [
+        {"op": "link", "a": "A", "b": "B"},
+        {"op": "advance", "ms": 3000},
+        {"op": "send_sos", "from": "A", "id": "s1"},
+        {"op": "advance", "ms": 5000},
+        {"op": "expect_received", "node": "B", "id": "s1", "value": true},
+        {"op": "unlink", "a": "A", "b": "B"},
+        {"op": "link", "a": "B", "b": "C"},
+        {"op": "advance", "ms": 5000},
+        {"op": "expect_received", "node": "C", "id": "s1", "value": true},
+        {"op": "expect_sos_status", "node": "C", "sos": "s1", "status": "ACTIVE"},
+        {"op": "unlink", "a": "B", "b": "C"},
+        {"op": "link", "a": "A", "b": "B"},
+        {"op": "cancel_sos", "from": "A", "sos": "s1", "id": "c1"},
+        {"op": "advance", "ms": 5000},
+        {"op": "expect_sos_status", "node": "B", "sos": "s1", "status": "CANCELLED"},
+        {"op": "expect_sos_status", "node": "C", "sos": "s1", "status": "ACTIVE"},
+        {"op": "unlink", "a": "A", "b": "B"},
+        {"op": "link", "a": "B", "b": "C"},
+        {"op": "advance", "ms": 5000},
+        {"op": "expect_sos_status", "node": "C", "sos": "s1", "status": "CANCELLED"}
+      ]
+    },
+    {
+      "name": "sos-expiration",
+      "description": "An SOS whose lifetime ends without cancel becomes EXPIRED on the nodes that know it.",
+      "nodes": ["A", "B"],
+      "steps": [
+        {"op": "link", "a": "A", "b": "B"},
+        {"op": "advance", "ms": 3000},
+        {"op": "send_sos", "from": "A", "id": "s1", "ttlMs": 30000},
+        {"op": "advance", "ms": 5000},
+        {"op": "expect_sos_status", "node": "B", "sos": "s1", "status": "ACTIVE"},
+        {"op": "advance", "ms": 60000},
+        {"op": "expect_sos_status", "node": "B", "sos": "s1", "status": "EXPIRED"},
+        {"op": "expect_sos_status", "node": "A", "sos": "s1", "status": "EXPIRED"},
+        {"op": "expect_holds", "node": "B", "id": "s1", "value": false}
+      ]
+    },
+    {
+      "name": "ack-based-purge",
+      "description": "After DELIVERED, no relay on the path still holds the direct message body.",
+      "nodes": ["A", "B", "C", "D"],
+      "steps": [
+        {"op": "link", "a": "A", "b": "B"},
+        {"op": "link", "a": "B", "b": "C"},
+        {"op": "link", "a": "C", "b": "D"},
+        {"op": "advance", "ms": 3000},
+        {"op": "send_dm", "from": "A", "to": "D", "text": "purge me", "id": "m1"},
+        {"op": "advance", "ms": 10000},
+        {"op": "expect_received", "node": "D", "id": "m1", "value": true},
+        {"op": "expect_state", "id": "m1", "state": "DELIVERED"},
+        {"op": "expect_holds", "node": "B", "id": "m1", "value": false},
+        {"op": "expect_holds", "node": "C", "id": "m1", "value": false}
+      ]
+    }
+  ]
+}

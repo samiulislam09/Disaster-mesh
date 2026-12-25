@@ -1,0 +1,883 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://disastermesh.invalid/protocol/schemas/test-vectors.schema.json",
+  "title": "DMP v1 test vectors",
+  "description": "Shared conformance vectors for the DisasterMesh Protocol v1 (protocol/specification.md §12). Byte strings are lowercase hex; timestamps are integer milliseconds since the Unix epoch (all below 2^53).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "protocol",
+    "description",
+    "baseTime",
+    "identities",
+    "envelopes",
+    "sealed",
+    "frames",
+    "handshake",
+    "invalid",
+    "boundary",
+    "invalidFrames",
+    "invalidCards"
+  ],
+  "properties": {
+    "version": {
+      "const": 1,
+      "description": "Version of this vector file format."
+    },
+    "protocol": {
+      "const": "DMP v1"
+    },
+    "description": {
+      "type": "string",
+      "description": "Human-readable note."
+    },
+    "baseTime": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Reference timestamp most vectors are built around (2026-01-01T00:00:00Z)."
+    },
+    "identities": {
+      "type": "array",
+      "description": "Identities derived from fixed seeds (spec §2).",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "description": "One identity.",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "edSeed",
+          "xSeed",
+          "edPub",
+          "xPub",
+          "deviceId",
+          "fingerprint",
+          "fingerprintDisplay",
+          "card",
+          "qr"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "alice",
+              "bob",
+              "carol",
+              "dave"
+            ],
+            "description": "Key used by other sections to refer to this identity. Refers to identities[].id."
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name inside the card (UTF-8, 1..64 bytes)."
+          },
+          "edSeed": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "Ed25519 private seed (RFC 8032). 32 bytes, lowercase hex."
+          },
+          "xSeed": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "X25519 private key: used directly as the scalar input, clamped by the library. 32 bytes, lowercase hex."
+          },
+          "edPub": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "Ed25519 public key. 32 bytes, lowercase hex."
+          },
+          "xPub": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "X25519 public key. 32 bytes, lowercase hex."
+          },
+          "deviceId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "description": "SHA-256(\"DMP-ID-v1\" ‖ edPub)[0..16]. 16 bytes, lowercase hex."
+          },
+          "fingerprint": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "SHA-256(\"DMP-FP-v1\" ‖ edPub ‖ xPub). 32 bytes, lowercase hex."
+          },
+          "fingerprintDisplay": {
+            "type": "string",
+            "description": "fingerprint as 16 groups of 4 hex characters separated by single spaces."
+          },
+          "card": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{2})*$",
+            "description": "Identity card: 0x01 ‖ edPub ‖ xPub ‖ name(str) ‖ sig (spec §2.2). Lowercase hex."
+          },
+          "qr": {
+            "type": "string",
+            "description": "\"dmesh:1:\" followed by unpadded base64url of `card`."
+          }
+        }
+      }
+    },
+    "envelopes": {
+      "type": "array",
+      "description": "Valid envelopes, at least one per message type. Ed25519 is deterministic, so signing `body` with the sender seed must reproduce `signature`.",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "description": "One envelope.",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "sender",
+          "recipient",
+          "fields",
+          "payloadFields",
+          "sealed",
+          "header",
+          "body",
+          "signature",
+          "messageId",
+          "encoded",
+          "frame",
+          "now"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Unique case name."
+          },
+          "sender": {
+            "type": "string",
+            "enum": [
+              "alice",
+              "bob",
+              "carol",
+              "dave"
+            ],
+            "description": "Author. Refers to identities[].id."
+          },
+          "recipient": {
+            "description": "Recipient identity, or null for broadcast (all-zero recipientId).",
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "alice",
+                  "bob",
+                  "carol",
+                  "dave"
+                ],
+                "description": "Recipient. Refers to identities[].id."
+              }
+            ]
+          },
+          "fields": {
+            "type": "object",
+            "description": "Envelope fields exactly as encoded (spec §3).",
+            "additionalProperties": false,
+            "required": [
+              "version",
+              "messageType",
+              "typeName",
+              "priority",
+              "maxHops",
+              "createdAt",
+              "expiresAt",
+              "senderKey",
+              "recipientId",
+              "nonce",
+              "payload"
+            ],
+            "properties": {
+              "version": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "version byte."
+              },
+              "messageType": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "messageType code (spec §4)."
+              },
+              "typeName": {
+                "type": "string",
+                "description": "Name of the message type, e.g. \"SOS_ALERT\"."
+              },
+              "priority": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "0 LOW, 1 NORMAL, 2 HIGH, 3 EMERGENCY."
+              },
+              "maxHops": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "maxHops byte."
+              },
+              "createdAt": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "createdAt, ms since the Unix epoch."
+              },
+              "expiresAt": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "expiresAt, ms since the Unix epoch."
+              },
+              "senderKey": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$",
+                "description": "Author's Ed25519 public key. 32 bytes, lowercase hex."
+              },
+              "recipientId": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$",
+                "description": "Recipient deviceId; all-zero = broadcast. 16 bytes, lowercase hex."
+              },
+              "nonce": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{16}$",
+                "description": "Envelope nonce. 8 bytes, lowercase hex."
+              },
+              "payload": {
+                "type": "string",
+                "pattern": "^([0-9a-f]{2})*$",
+                "description": "Payload bytes (for sealed types: the sealed container). Lowercase hex."
+              }
+            }
+          },
+          "payloadFields": {
+            "type": "object",
+            "description": "Decoded payload. `kind` names the structure: directMessage {text}; publicBroadcast {senderName,text}; sosAlert {category,peopleCount,location|null,senderName,description}; sosUpdate {emergencyId,status,peopleCount,location|null,note}; sosCancel {emergencyId,reason}; locationShare {senderName,location,note}; locationSharePrivate {location,note}; deliveryAck/readAck {ids[]}; peerAnnouncement {card,edPub,xPub,name}; syncRequest {sessionTag,more,ids[]}; syncResponse {sessionTag,ids[]}; safetyStatus {status,location|null,senderName,note}. Ids, tags and keys are lowercase hex; `location` follows the Location block. For sealed types these are the fields of the plaintext.",
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "description": "Payload structure name."
+              },
+              "location": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Location block (spec §4.1).",
+                    "additionalProperties": false,
+                    "required": [
+                      "latE7",
+                      "lonE7",
+                      "accuracyDm",
+                      "capturedAt",
+                      "source"
+                    ],
+                    "properties": {
+                      "latE7": {
+                        "type": "integer",
+                        "description": "Latitude in degrees × 10^7 (i32)."
+                      },
+                      "lonE7": {
+                        "type": "integer",
+                        "description": "Longitude in degrees × 10^7 (i32)."
+                      },
+                      "accuracyDm": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "Horizontal accuracy in decimetres; 4294967295 = unknown."
+                      },
+                      "capturedAt": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "Capture time, ms since the Unix epoch."
+                      },
+                      "source": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "1 device GNSS, 2 entered manually."
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "sealed": {
+            "description": "For sealed payloads (DIRECT_MESSAGE, addressed LOCATION_SHARE): the inputs that reproduce fields.payload via spec §5 with aad = header. null otherwise.",
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "description": "Sealing inputs.",
+                "additionalProperties": false,
+                "required": [
+                  "ephPriv",
+                  "ephPub",
+                  "nonce",
+                  "plaintext"
+                ],
+                "properties": {
+                  "ephPriv": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$",
+                    "description": "Ephemeral X25519 private key. 32 bytes, lowercase hex."
+                  },
+                  "ephPub": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$",
+                    "description": "Ephemeral X25519 public key. 32 bytes, lowercase hex."
+                  },
+                  "nonce": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{48}$",
+                    "description": "XChaCha20-Poly1305 nonce. 24 bytes, lowercase hex."
+                  },
+                  "plaintext": {
+                    "type": "string",
+                    "pattern": "^([0-9a-f]{2})*$",
+                    "description": "Plaintext that was sealed (the encoded payloadFields). Lowercase hex."
+                  }
+                }
+              }
+            ]
+          },
+          "header": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{152}$",
+            "description": "First 76 bytes of the envelope (AEAD associated data). 76 bytes, lowercase hex."
+          },
+          "body": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{2})*$",
+            "description": "bytes[0 .. 78+N): everything except the signature. Lowercase hex."
+          },
+          "signature": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{128}$",
+            "description": "Ed25519(senderSeed, \"DMP-ENV-v1\" ‖ body). 64 bytes, lowercase hex."
+          },
+          "messageId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "description": "SHA-256(\"DMP-MSG-v1\" ‖ body)[0..16]. 16 bytes, lowercase hex."
+          },
+          "encoded": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{2})*$",
+            "description": "body ‖ signature. Lowercase hex."
+          },
+          "frame": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{2})*$",
+            "description": "ENVELOPE frame carrying `encoded` with hopCount 0 and ageSeconds 0. Lowercase hex."
+          },
+          "now": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "A receiver clock at which `frame` passes all validation checks."
+          }
+        }
+      }
+    },
+    "sealed": {
+      "type": "array",
+      "description": "Sealed payload vectors (spec §5).",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "description": "One sealing operation.",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "recipient",
+          "recipientXSeed",
+          "recipientXPub",
+          "ephPriv",
+          "ephPub",
+          "nonce",
+          "header",
+          "plaintext",
+          "sharedSecret",
+          "key",
+          "payload"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Unique case name."
+          },
+          "recipient": {
+            "type": "string",
+            "enum": [
+              "alice",
+              "bob",
+              "carol",
+              "dave"
+            ],
+            "description": "Recipient. Refers to identities[].id."
+          },
+          "recipientXSeed": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "Recipient's X25519 private key. 32 bytes, lowercase hex."
+          },
+          "recipientXPub": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "Recipient's X25519 public key. 32 bytes, lowercase hex."
+          },
+          "ephPriv": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "Ephemeral X25519 private key. 32 bytes, lowercase hex."
+          },
+          "ephPub": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "Ephemeral X25519 public key. 32 bytes, lowercase hex."
+          },
+          "nonce": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{48}$",
+            "description": "XChaCha20-Poly1305 nonce. 24 bytes, lowercase hex."
+          },
+          "header": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{152}$",
+            "description": "Associated data: the 76-byte envelope header. 76 bytes, lowercase hex."
+          },
+          "plaintext": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{2})*$",
+            "description": "Plaintext. Lowercase hex."
+          },
+          "sharedSecret": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "X25519(ephPriv, recipientXPub); intermediate value for debugging. 32 bytes, lowercase hex."
+          },
+          "key": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "HKDF-SHA256(ikm = sharedSecret, salt = ephPub ‖ recipientXPub, info = \"DMP-SEAL-v1\", 32). 32 bytes, lowercase hex."
+          },
+          "payload": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{2})*$",
+            "description": "ephPub ‖ nonce ‖ ciphertext ‖ tag. Lowercase hex."
+          }
+        }
+      }
+    },
+    "frames": {
+      "type": "array",
+      "description": "Link frame encodings (spec §6).",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "description": "One frame.",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "type",
+          "fields",
+          "encoded"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Unique case name."
+          },
+          "type": {
+            "enum": [
+              "HELLO",
+              "AUTH",
+              "ENVELOPE",
+              "ERROR",
+              "BYE"
+            ],
+            "description": "Frame type."
+          },
+          "fields": {
+            "type": "object",
+            "description": "Frame body fields. HELLO: version, minVersion, capabilities, timeMs, nonce (hex 32), card (hex). AUTH: signature (hex 64). ENVELOPE: hopCount, ageSeconds, envelope (hex). ERROR: code. BYE: none."
+          },
+          "encoded": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{2})*$",
+            "description": "frameType(u8) ‖ body. Lowercase hex."
+          }
+        }
+      }
+    },
+    "handshake": {
+      "type": "array",
+      "description": "Handshake vectors (spec §6.1). Side A is identity `a` with nonceA; side B is `b` with nonceB.",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "description": "One handshake.",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "a",
+          "b",
+          "nonceA",
+          "nonceB",
+          "transcriptA",
+          "transcriptB",
+          "authA",
+          "authB",
+          "sessionTag"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Unique case name."
+          },
+          "a": {
+            "type": "string",
+            "enum": [
+              "alice",
+              "bob",
+              "carol",
+              "dave"
+            ],
+            "description": "Side A. Refers to identities[].id."
+          },
+          "b": {
+            "type": "string",
+            "enum": [
+              "alice",
+              "bob",
+              "carol",
+              "dave"
+            ],
+            "description": "Side B. Refers to identities[].id."
+          },
+          "nonceA": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "A's HELLO nonce. 32 bytes, lowercase hex."
+          },
+          "nonceB": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "B's HELLO nonce. 32 bytes, lowercase hex."
+          },
+          "transcriptA": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{2})*$",
+            "description": "\"DMP-AUTH-v1\" ‖ aEdPub ‖ bEdPub ‖ nonceA ‖ nonceB (what A signs). Lowercase hex."
+          },
+          "transcriptB": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{2})*$",
+            "description": "\"DMP-AUTH-v1\" ‖ bEdPub ‖ aEdPub ‖ nonceB ‖ nonceA (what B signs). Lowercase hex."
+          },
+          "authA": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{128}$",
+            "description": "A's AUTH signature over transcriptA. 64 bytes, lowercase hex."
+          },
+          "authB": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{128}$",
+            "description": "B's AUTH signature over transcriptB. 64 bytes, lowercase hex."
+          },
+          "sessionTag": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{16}$",
+            "description": "SHA-256(\"DMP-SESSION-v1\" ‖ min(nonces) ‖ max(nonces))[0..8]. 8 bytes, lowercase hex."
+          }
+        }
+      }
+    },
+    "invalid": {
+      "type": "array",
+      "description": "Frames that must be rejected, with the reason decided by the first failing check of spec §8.",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "description": "One run of the spec §8 validation pipeline on a complete ENVELOPE frame.",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "description",
+          "frame",
+          "envelope",
+          "hopCount",
+          "ageSeconds",
+          "now",
+          "recipient",
+          "seenMessageIds",
+          "blockedSenderIds",
+          "expected"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Unique case name."
+          },
+          "description": {
+            "type": "string",
+            "description": "What is wrong (or deliberately borderline) in this case."
+          },
+          "frame": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{2})*$",
+            "description": "The complete ENVELOPE link frame to validate: 0x03 ‖ hopCount(u8) ‖ ageSeconds(u32) ‖ envelope. Lowercase hex."
+          },
+          "envelope": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{2})*$",
+            "description": "The envelope bytes inside `frame` (possibly malformed), for convenience. Lowercase hex."
+          },
+          "hopCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "hopCount carried in `frame` (repeated for convenience).",
+            "maximum": 255
+          },
+          "ageSeconds": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "ageSeconds carried in `frame` (repeated for convenience)."
+          },
+          "now": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Receiver's clock in ms since the Unix epoch."
+          },
+          "recipient": {
+            "description": "Identity that performs the validation, or null. When set and the envelope is a sealed message addressed to that identity, check 12 includes opening the sealed payload with its xSeed.",
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "alice",
+                  "bob",
+                  "carol",
+                  "dave"
+                ],
+                "description": "Validating identity. Refers to identities[].id."
+              }
+            ]
+          },
+          "seenMessageIds": {
+            "type": "array",
+            "description": "messageIds already present in the receiver inventory (check 8).",
+            "minItems": 0,
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "description": "A messageId. 16 bytes, lowercase hex."
+            }
+          },
+          "blockedSenderIds": {
+            "type": "array",
+            "description": "Author deviceIds blocked by the receiver (check 9).",
+            "minItems": 0,
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "description": "A deviceId. 16 bytes, lowercase hex."
+            }
+          },
+          "expected": {
+            "enum": [
+              "MALFORMED",
+              "OVERSIZED",
+              "UNSUPPORTED_VERSION",
+              "UNSUPPORTED_TYPE",
+              "INVALID_FIELD",
+              "INVALID_RECIPIENT",
+              "HOP_LIMIT",
+              "EXPIRED",
+              "FROM_FUTURE",
+              "DUPLICATE",
+              "BLOCKED",
+              "RATE_LIMITED",
+              "INVALID_SIGNATURE"
+            ],
+            "description": "Expected rejection reason."
+          }
+        }
+      }
+    },
+    "boundary": {
+      "type": "array",
+      "description": "Borderline frames that must be accepted (same shape as `invalid`).",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "description": "One run of the spec §8 validation pipeline on a complete ENVELOPE frame.",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "description",
+          "frame",
+          "envelope",
+          "hopCount",
+          "ageSeconds",
+          "now",
+          "recipient",
+          "seenMessageIds",
+          "blockedSenderIds",
+          "expected"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Unique case name."
+          },
+          "description": {
+            "type": "string",
+            "description": "What is wrong (or deliberately borderline) in this case."
+          },
+          "frame": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{2})*$",
+            "description": "The complete ENVELOPE link frame to validate: 0x03 ‖ hopCount(u8) ‖ ageSeconds(u32) ‖ envelope. Lowercase hex."
+          },
+          "envelope": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{2})*$",
+            "description": "The envelope bytes inside `frame` (possibly malformed), for convenience. Lowercase hex."
+          },
+          "hopCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "hopCount carried in `frame` (repeated for convenience).",
+            "maximum": 255
+          },
+          "ageSeconds": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "ageSeconds carried in `frame` (repeated for convenience)."
+          },
+          "now": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Receiver's clock in ms since the Unix epoch."
+          },
+          "recipient": {
+            "description": "Identity that performs the validation, or null. When set and the envelope is a sealed message addressed to that identity, check 12 includes opening the sealed payload with its xSeed.",
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "alice",
+                  "bob",
+                  "carol",
+                  "dave"
+                ],
+                "description": "Validating identity. Refers to identities[].id."
+              }
+            ]
+          },
+          "seenMessageIds": {
+            "type": "array",
+            "description": "messageIds already present in the receiver inventory (check 8).",
+            "minItems": 0,
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "description": "A messageId. 16 bytes, lowercase hex."
+            }
+          },
+          "blockedSenderIds": {
+            "type": "array",
+            "description": "Author deviceIds blocked by the receiver (check 9).",
+            "minItems": 0,
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "description": "A deviceId. 16 bytes, lowercase hex."
+            }
+          },
+          "expected": {
+            "const": "ACCEPTED",
+            "description": "Always \"ACCEPTED\"."
+          }
+        }
+      }
+    },
+    "invalidFrames": {
+      "type": "array",
+      "description": "Link frames that the frame decoder must reject as malformed (spec §6).",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "description": "One malformed frame.",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "description",
+          "encoded",
+          "expected"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Unique case name."
+          },
+          "description": {
+            "type": "string",
+            "description": "What is wrong."
+          },
+          "encoded": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{2})*$",
+            "description": "Frame bytes. Lowercase hex."
+          },
+          "expected": {
+            "const": "MALFORMED"
+          }
+        }
+      }
+    },
+    "invalidCards": {
+      "type": "array",
+      "description": "Identity cards that must be rejected (spec §2.2).",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "description": "One invalid card.",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "description",
+          "card"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Unique case name."
+          },
+          "description": {
+            "type": "string",
+            "description": "What is wrong."
+          },
+          "card": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{2})*$",
+            "description": "Card bytes. Lowercase hex."
+          }
+        }
+      }
+    }
+  }
+}
