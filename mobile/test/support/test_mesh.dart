@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:disaster_mesh/database/app_database.dart';
 import 'package:disaster_mesh/mesh/models/mesh_config.dart';
 import 'package:disaster_mesh/mesh/repositories/mesh_store.dart';
@@ -111,7 +109,9 @@ class TestMesh {
   Future<void> introduce(String a, String b) async {
     for (final (from, to) in [(a, b), (b, a)]) {
       final other = nodes[to]!;
-      await nodes[from]!.db.into(nodes[from]!.db.contacts).insert(
+      await nodes[from]!.db
+          .into(nodes[from]!.db.contacts)
+          .insert(
             ContactsCompanion.insert(
               deviceId: other.id,
               edPublic: other.identity.edPublic,

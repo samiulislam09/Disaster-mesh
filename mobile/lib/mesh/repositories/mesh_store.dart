@@ -17,10 +17,11 @@ class MeshStore {
   // ---------------------------------------------------------------- inventory
 
   Future<bool> hasSeen(String id) async {
-    final row = await (db.selectOnly(db.messageInventory)
-          ..addColumns([db.messageInventory.id])
-          ..where(db.messageInventory.id.equals(id)))
-        .getSingleOrNull();
+    final row =
+        await (db.selectOnly(db.messageInventory)
+              ..addColumns([db.messageInventory.id])
+              ..where(db.messageInventory.id.equals(id)))
+            .getSingleOrNull();
     return row != null;
   }
 
@@ -30,10 +31,11 @@ class MeshStore {
     final known = <String>{};
     for (var i = 0; i < ids.length; i += 200) {
       final chunk = ids.sublist(i, i + 200 > ids.length ? ids.length : i + 200);
-      final rows = await (db.selectOnly(db.messageInventory)
-            ..addColumns([db.messageInventory.id])
-            ..where(db.messageInventory.id.isIn(chunk)))
-          .get();
+      final rows =
+          await (db.selectOnly(db.messageInventory)
+                ..addColumns([db.messageInventory.id])
+                ..where(db.messageInventory.id.isIn(chunk)))
+              .get();
       known.addAll(rows.map((r) => r.read(db.messageInventory.id)!));
     }
     return [
@@ -65,17 +67,24 @@ class MeshStore {
     required int nowMs,
     required int limit,
   }) {
-    return db.customSelect(
-      'SELECT i.* FROM message_inventory i '
-      'WHERE i.envelope IS NOT NULL AND i.local_expiry > ?1 '
-      'AND (i.is_own = 1 OR i.hop_count < i.max_hops) '
-      'AND i.sender_id != ?2 '
-      'AND NOT EXISTS (SELECT 1 FROM forwarding_history f '
-      'WHERE f.message_id = i.id AND f.peer_id = ?2) '
-      'ORDER BY i.priority DESC, i.created_at ASC, i.id ASC LIMIT ?3',
-      variables: [Variable.withInt(nowMs), Variable.withString(peerId), Variable.withInt(limit)],
-      readsFrom: {db.messageInventory, db.forwardingHistory},
-    ).map((row) => db.messageInventory.map(row.data)).get();
+    return db
+        .customSelect(
+          'SELECT i.* FROM message_inventory i '
+          'WHERE i.envelope IS NOT NULL AND i.local_expiry > ?1 '
+          'AND (i.is_own = 1 OR i.hop_count < i.max_hops) '
+          'AND i.sender_id != ?2 '
+          'AND NOT EXISTS (SELECT 1 FROM forwarding_history f '
+          'WHERE f.message_id = i.id AND f.peer_id = ?2) '
+          'ORDER BY i.priority DESC, i.created_at ASC, i.id ASC LIMIT ?3',
+          variables: [
+            Variable.withInt(nowMs),
+            Variable.withString(peerId),
+            Variable.withInt(limit),
+          ],
+          readsFrom: {db.messageInventory, db.forwardingHistory},
+        )
+        .map((row) => db.messageInventory.map(row.data))
+        .get();
   }
 
   Future<void> recordPeerHolds(
@@ -87,28 +96,25 @@ class MeshStore {
     final list = ids.toList();
     if (list.isEmpty) return;
     await db.batch((b) {
-      b.insertAll(
-        db.forwardingHistory,
-        [
-          for (final id in list)
-            ForwardingHistoryCompanion.insert(
-              messageId: id,
-              peerId: peerId,
-              direction: direction,
-              at: nowMs,
-            ),
-        ],
-        mode: InsertMode.insertOrIgnore,
-      );
+      b.insertAll(db.forwardingHistory, [
+        for (final id in list)
+          ForwardingHistoryCompanion.insert(
+            messageId: id,
+            peerId: peerId,
+            direction: direction,
+            at: nowMs,
+          ),
+      ], mode: InsertMode.insertOrIgnore);
     });
   }
 
   Future<int> forwardedCount() async {
     final c = db.forwardingHistory.messageId.count();
-    final row = await (db.selectOnly(db.forwardingHistory)
-          ..addColumns([c])
-          ..where(db.forwardingHistory.direction.equals(ForwardDirection.sentTo)))
-        .getSingle();
+    final row =
+        await (db.selectOnly(db.forwardingHistory)
+              ..addColumns([c])
+              ..where(db.forwardingHistory.direction.equals(ForwardDirection.sentTo)))
+            .getSingle();
     return row.read(c) ?? 0;
   }
 
@@ -126,10 +132,11 @@ class MeshStore {
   Future<(int count, int bytes)> relayUsage() async {
     final count = db.messageInventory.id.count();
     final bytes = db.messageInventory.size.sum();
-    final row = await (db.selectOnly(db.messageInventory)
-          ..addColumns([count, bytes])
-          ..where(db.messageInventory.envelope.isNotNull()))
-        .getSingle();
+    final row =
+        await (db.selectOnly(db.messageInventory)
+              ..addColumns([count, bytes])
+              ..where(db.messageInventory.envelope.isNotNull()))
+            .getSingle();
     return (row.read(count) ?? 0, row.read(bytes) ?? 0);
   }
 
@@ -147,9 +154,10 @@ class MeshStore {
     if (fits()) return true;
 
     // 1. Expired bodies.
-    final expired = await (db.update(db.messageInventory)
-          ..where((t) => t.envelope.isNotNull() & t.localExpiry.isSmallerOrEqualValue(nowMs)))
-        .write(const MessageInventoryCompanion(envelope: Value(null), size: Value(0)));
+    final expired =
+        await (db.update(db.messageInventory)
+              ..where((t) => t.envelope.isNotNull() & t.localExpiry.isSmallerOrEqualValue(nowMs)))
+            .write(const MessageInventoryCompanion(envelope: Value(null), size: Value(0)));
     if (expired > 0) {
       (count, bytes) = await relayUsage();
       if (fits()) return true;
@@ -158,19 +166,20 @@ class MeshStore {
     // 2. Lowest priority first, oldest first; never this device's own
     //    messages, never anything of higher priority than the newcomer.
     while (!fits()) {
-      final victims = await (db.select(db.messageInventory)
-            ..where(
-              (t) =>
-                  t.envelope.isNotNull() &
-                  t.isOwn.equals(false) &
-                  t.priority.isSmallerOrEqualValue(incomingPriority),
-            )
-            ..orderBy([
-              (t) => OrderingTerm.asc(t.priority),
-              (t) => OrderingTerm.asc(t.createdAt),
-            ])
-            ..limit(32))
-          .get();
+      final victims =
+          await (db.select(db.messageInventory)
+                ..where(
+                  (t) =>
+                      t.envelope.isNotNull() &
+                      t.isOwn.equals(false) &
+                      t.priority.isSmallerOrEqualValue(incomingPriority),
+                )
+                ..orderBy([
+                  (t) => OrderingTerm.asc(t.priority),
+                  (t) => OrderingTerm.asc(t.createdAt),
+                ])
+                ..limit(32))
+              .get();
       if (victims.isEmpty) return false;
       for (final v in victims) {
         await dropBody(v.id);
@@ -184,25 +193,25 @@ class MeshStore {
 
   /// Held SOS_UPDATE / SOS_CANCEL envelopes from [senderId], used to apply
   /// updates that arrived before their SOS_ALERT.
-  Future<List<InventoryRow>> heldSosUpdates(String senderId) => (db.select(db.messageInventory)
-        ..where(
-          (t) =>
-              t.senderId.equals(senderId) &
-              t.envelope.isNotNull() &
-              t.type.isIn([MessageType.sosUpdate.code, MessageType.sosCancel.code]),
-        )
-        ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
-      .get();
-
-  /// Held DIRECT_MESSAGE bodies among [ids] addressed to [recipientId].
-  Future<List<InventoryRow>> heldDirectMessages(List<String> ids, String recipientId) =>
+  Future<List<InventoryRow>> heldSosUpdates(String senderId) =>
       (db.select(db.messageInventory)
             ..where(
               (t) =>
-                  t.id.isIn(ids) &
-                  t.recipientId.equals(recipientId) &
-                  t.type.equals(MessageType.directMessage.code),
-            ))
+                  t.senderId.equals(senderId) &
+                  t.envelope.isNotNull() &
+                  t.type.isIn([MessageType.sosUpdate.code, MessageType.sosCancel.code]),
+            )
+            ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
+          .get();
+
+  /// Held DIRECT_MESSAGE bodies among [ids] addressed to [recipientId].
+  Future<List<InventoryRow>> heldDirectMessages(List<String> ids, String recipientId) =>
+      (db.select(db.messageInventory)..where(
+            (t) =>
+                t.id.isIn(ids) &
+                t.recipientId.equals(recipientId) &
+                t.type.equals(MessageType.directMessage.code),
+          ))
           .get();
 
   // -------------------------------------------------------------- maintenance
@@ -213,13 +222,14 @@ class MeshStore {
     MeshConfig config,
   ) {
     return db.transaction(() async {
-      final bodies = await (db.update(db.messageInventory)
-            ..where((t) => t.envelope.isNotNull() & t.localExpiry.isSmallerOrEqualValue(nowMs)))
-          .write(const MessageInventoryCompanion(envelope: Value(null), size: Value(0)));
+      final bodies =
+          await (db.update(db.messageInventory)
+                ..where((t) => t.envelope.isNotNull() & t.localExpiry.isSmallerOrEqualValue(nowMs)))
+              .write(const MessageInventoryCompanion(envelope: Value(null), size: Value(0)));
 
-      final tombstones = await (db.delete(db.messageInventory)
-            ..where((t) => t.purgeAt.isSmallerOrEqualValue(nowMs)))
-          .go();
+      final tombstones = await (db.delete(
+        db.messageInventory,
+      )..where((t) => t.purgeAt.isSmallerOrEqualValue(nowMs))).go();
 
       await db.customStatement(
         'DELETE FROM forwarding_history WHERE message_id NOT IN '
@@ -227,47 +237,48 @@ class MeshStore {
       );
 
       // Undelivered outgoing private messages whose lifetime ended.
-      final messages = await (db.update(db.chatMessages)
-            ..where(
-              (t) =>
-                  t.outgoing.equals(true) &
-                  t.conversationId.isNotValue(publicConversationId) &
-                  t.expiresAt.isSmallerOrEqualValue(nowMs) &
-                  t.state.isIn([
-                    DeliveryState.created.index,
-                    DeliveryState.queued.index,
-                    DeliveryState.forwarded.index,
-                  ]),
-            ))
-          .write(ChatMessagesCompanion(state: Value(DeliveryState.expired.index)));
+      final messages =
+          await (db.update(db.chatMessages)..where(
+                (t) =>
+                    t.outgoing.equals(true) &
+                    t.conversationId.isNotValue(publicConversationId) &
+                    t.expiresAt.isSmallerOrEqualValue(nowMs) &
+                    t.state.isIn([
+                      DeliveryState.created.index,
+                      DeliveryState.queued.index,
+                      DeliveryState.forwarded.index,
+                    ]),
+              ))
+              .write(ChatMessagesCompanion(state: Value(DeliveryState.expired.index)));
 
-      final emergencies = await (db.update(db.emergencyAlerts)
-            ..where(
-              (t) =>
-                  t.localExpiry.isSmallerOrEqualValue(nowMs) &
-                  t.status.isIn([
-                    SosStatus.active.code,
-                    SosStatus.assistanceOffered.code,
-                    SosStatus.assistanceReported.code,
-                  ]),
-            ))
-          .write(
-        EmergencyAlertsCompanion(
-          status: Value(SosStatus.expired.code),
-          statusUpdatedAt: Value(nowMs),
-        ),
-      );
+      final emergencies =
+          await (db.update(db.emergencyAlerts)..where(
+                (t) =>
+                    t.localExpiry.isSmallerOrEqualValue(nowMs) &
+                    t.status.isIn([
+                      SosStatus.active.code,
+                      SosStatus.assistanceOffered.code,
+                      SosStatus.assistanceReported.code,
+                    ]),
+              ))
+              .write(
+                EmergencyAlertsCompanion(
+                  status: Value(SosStatus.expired.code),
+                  statusUpdatedAt: Value(nowMs),
+                ),
+              );
 
-      final statuses = await (db.delete(db.safetyStatuses)
-            ..where((t) => t.localExpiry.isSmallerOrEqualValue(nowMs)))
-          .go();
+      final statuses = await (db.delete(
+        db.safetyStatuses,
+      )..where((t) => t.localExpiry.isSmallerOrEqualValue(nowMs))).go();
 
       // Bounded inventory: oldest tombstones go first.
       final idCount = db.messageInventory.id.count();
       final total =
-          (await (db.selectOnly(db.messageInventory)..addColumns([idCount])).getSingle())
-                  .read(idCount) ??
-              0;
+          (await (db.selectOnly(
+            db.messageInventory,
+          )..addColumns([idCount])).getSingle()).read(idCount) ??
+          0;
       if (total > config.maxInventoryIds) {
         await db.customStatement(
           'DELETE FROM message_inventory WHERE id IN (SELECT id FROM message_inventory '
@@ -295,15 +306,16 @@ class MeshStore {
 
   // ------------------------------------------------------------------- events
 
-  Future<void> logEvent(String kind, int nowMs, {String? peerId, String detail = ''}) =>
-      db.into(db.networkEvents).insert(
-            NetworkEventsCompanion.insert(
-              at: nowMs,
-              kind: kind,
-              peerId: Value(peerId),
-              detail: Value(detail),
-            ),
-          );
+  Future<void> logEvent(String kind, int nowMs, {String? peerId, String detail = ''}) => db
+      .into(db.networkEvents)
+      .insert(
+        NetworkEventsCompanion.insert(
+          at: nowMs,
+          kind: kind,
+          peerId: Value(peerId),
+          detail: Value(detail),
+        ),
+      );
 
   // -------------------------------------------------------------------- peers
 
@@ -343,41 +355,42 @@ class MeshStore {
     required int capabilities,
     required int clockOffsetMs,
     required int nowMs,
-  }) =>
-      db.into(db.peers).insert(
-            PeersCompanion.insert(
-              deviceId: deviceId,
-              edPublic: edPublic,
-              xPublic: Value(xPublic),
-              displayName: displayName,
-              endpointId: Value(endpointId),
-              connected: const Value(true),
-              authenticated: const Value(true),
-              firstSeen: nowMs,
-              lastSeen: nowMs,
-              protocolVersion: Value(protocolVersion),
-              capabilities: Value(capabilities),
-              hopDistance: const Value(0),
-              reportedBy: const Value(null),
-              clockOffsetMs: Value(clockOffsetMs),
-            ),
-            onConflict: DoUpdate(
-              (old) => PeersCompanion(
-                edPublic: Value(edPublic),
-                xPublic: Value(xPublic),
-                displayName: Value(displayName),
-                endpointId: Value(endpointId),
-                connected: const Value(true),
-                authenticated: const Value(true),
-                lastSeen: Value(nowMs),
-                protocolVersion: Value(protocolVersion),
-                capabilities: Value(capabilities),
-                hopDistance: const Value(0),
-                reportedBy: const Value(null),
-                clockOffsetMs: Value(clockOffsetMs),
-              ),
-            ),
-          );
+  }) => db
+      .into(db.peers)
+      .insert(
+        PeersCompanion.insert(
+          deviceId: deviceId,
+          edPublic: edPublic,
+          xPublic: Value(xPublic),
+          displayName: displayName,
+          endpointId: Value(endpointId),
+          connected: const Value(true),
+          authenticated: const Value(true),
+          firstSeen: nowMs,
+          lastSeen: nowMs,
+          protocolVersion: Value(protocolVersion),
+          capabilities: Value(capabilities),
+          hopDistance: const Value(0),
+          reportedBy: const Value(null),
+          clockOffsetMs: Value(clockOffsetMs),
+        ),
+        onConflict: DoUpdate(
+          (old) => PeersCompanion(
+            edPublic: Value(edPublic),
+            xPublic: Value(xPublic),
+            displayName: Value(displayName),
+            endpointId: Value(endpointId),
+            connected: const Value(true),
+            authenticated: const Value(true),
+            lastSeen: Value(nowMs),
+            protocolVersion: Value(protocolVersion),
+            capabilities: Value(capabilities),
+            hopDistance: const Value(0),
+            reportedBy: const Value(null),
+            clockOffsetMs: Value(clockOffsetMs),
+          ),
+        ),
+      );
 
   /// Records an identity learned from a relayed PEER_ANNOUNCEMENT. Never
   /// downgrades a currently connected peer.
@@ -392,7 +405,9 @@ class MeshStore {
   }) async {
     final existing = await peer(deviceId);
     if (existing == null) {
-      await db.into(db.peers).insert(
+      await db
+          .into(db.peers)
+          .insert(
             PeersCompanion.insert(
               deviceId: deviceId,
               edPublic: edPublic,
@@ -428,7 +443,9 @@ class MeshStore {
       );
 
   /// Called at start-up: no connection survives a process restart.
-  Future<void> resetConnections() => db.update(db.peers).write(
+  Future<void> resetConnections() => db
+      .update(db.peers)
+      .write(
         const PeersCompanion(
           connected: Value(false),
           authenticated: Value(false),
@@ -437,8 +454,9 @@ class MeshStore {
       );
 
   Future<void> markPeerSynced(String deviceId, int nowMs) =>
-      (db.update(db.peers)..where((t) => t.deviceId.equals(deviceId)))
-          .write(PeersCompanion(lastSyncAt: Value(nowMs), lastSeen: Value(nowMs)));
+      (db.update(db.peers)..where((t) => t.deviceId.equals(deviceId))).write(
+        PeersCompanion(lastSyncAt: Value(nowMs), lastSeen: Value(nowMs)),
+      );
 
   // --------------------------------------------------------------------- chat
 
@@ -449,10 +467,13 @@ class MeshStore {
     final at = message.createdAt.value;
     final isLocation = message.kind.present && message.kind.value == ChatKind.location;
     final preview = isLocation ? '📍' : _preview(message.body.value);
-    final existing = await (db.select(db.conversations)..where((t) => t.id.equals(conversationId)))
-        .getSingleOrNull();
+    final existing = await (db.select(
+      db.conversations,
+    )..where((t) => t.id.equals(conversationId))).getSingleOrNull();
     if (existing == null) {
-      await db.into(db.conversations).insert(
+      await db
+          .into(db.conversations)
+          .insert(
             ConversationsCompanion.insert(
               id: conversationId,
               isPublic: Value(conversationId == publicConversationId),
@@ -501,7 +522,8 @@ class MeshStore {
     await (db.update(db.chatMessages)..where((t) => t.id.equals(id))).write(
       ChatMessagesCompanion(
         state: Value(state.index),
-        deliveredAt: state == DeliveryState.delivered ||
+        deliveredAt:
+            state == DeliveryState.delivered ||
                 (state == DeliveryState.read && current.deliveredAt == null)
             ? Value(at)
             : const Value.absent(),
@@ -525,41 +547,44 @@ class MeshStore {
     required String fromId,
     required String ackMessageId,
     required int nowMs,
-  }) =>
-      db.into(db.deliveryAcks).insert(
-            DeliveryAcksCompanion.insert(
-              messageId: messageId,
-              kind: kind,
-              fromId: fromId,
-              ackMessageId: ackMessageId,
-              at: nowMs,
-            ),
-            mode: InsertMode.insertOrIgnore,
-          );
+  }) => db
+      .into(db.deliveryAcks)
+      .insert(
+        DeliveryAcksCompanion.insert(
+          messageId: messageId,
+          kind: kind,
+          fromId: fromId,
+          ackMessageId: ackMessageId,
+          at: nowMs,
+        ),
+        mode: InsertMode.insertOrIgnore,
+      );
 
   /// Incoming private messages in [conversationId] not yet acknowledged as
   /// read to their sender.
-  Future<List<ChatMessage>> unreadAckPending(String conversationId) => (db.select(db.chatMessages)
-        ..where(
-          (t) =>
-              t.conversationId.equals(conversationId) &
-              t.outgoing.equals(false) &
-              t.readAckSent.equals(false),
-        )
-        ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
-      .get();
+  Future<List<ChatMessage>> unreadAckPending(String conversationId) =>
+      (db.select(db.chatMessages)
+            ..where(
+              (t) =>
+                  t.conversationId.equals(conversationId) &
+                  t.outgoing.equals(false) &
+                  t.readAckSent.equals(false),
+            )
+            ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
+          .get();
 
   Future<void> markConversationRead(String conversationId, {required bool ackSent}) async {
-    await (db.update(db.chatMessages)
-          ..where((t) => t.conversationId.equals(conversationId) & t.outgoing.equals(false)))
-        .write(
+    await (db.update(
+      db.chatMessages,
+    )..where((t) => t.conversationId.equals(conversationId) & t.outgoing.equals(false))).write(
       ChatMessagesCompanion(
         readLocally: const Value(true),
         readAckSent: ackSent ? const Value(true) : const Value.absent(),
       ),
     );
-    await (db.update(db.conversations)..where((t) => t.id.equals(conversationId)))
-        .write(const ConversationsCompanion(unreadCount: Value(0)));
+    await (db.update(db.conversations)..where((t) => t.id.equals(conversationId))).write(
+      const ConversationsCompanion(unreadCount: Value(0)),
+    );
   }
 
   // ---------------------------------------------------------------- emergency

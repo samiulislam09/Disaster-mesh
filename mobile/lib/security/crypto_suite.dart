@@ -79,11 +79,7 @@ class CryptoSuite {
     final sharedBytes = await shared.extractBytes();
     if (isAllZero(sharedBytes)) return null;
     final hkdf = Hkdf(hmac: Hmac.sha256(), outputLength: 32);
-    final key = await hkdf.deriveKey(
-      secretKey: SecretKey(sharedBytes),
-      nonce: salt,
-      info: info,
-    );
+    final key = await hkdf.deriveKey(secretKey: SecretKey(sharedBytes), nonce: salt, info: info);
     return Uint8List.fromList(await key.extractBytes());
   }
 
@@ -94,12 +90,7 @@ class CryptoSuite {
     required List<int> plaintext,
     required List<int> aad,
   }) async {
-    final box = await _aead.encrypt(
-      plaintext,
-      secretKey: SecretKey(key),
-      nonce: nonce,
-      aad: aad,
-    );
+    final box = await _aead.encrypt(plaintext, secretKey: SecretKey(key), nonce: nonce, aad: aad);
     return concatBytes([box.cipherText, box.mac.bytes]);
   }
 

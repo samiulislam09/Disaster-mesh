@@ -7,10 +7,10 @@ import '../mesh/protocol/reject.dart';
 import 'crypto_suite.dart';
 
 Uint8List deviceIdFor(CryptoSuite crypto, List<int> edPublic) => Uint8List.sublistView(
-      crypto.sha256(concatBytes([asciiBytes(labelDeviceId), edPublic])),
-      0,
-      idLength,
-    );
+  crypto.sha256(concatBytes([asciiBytes(labelDeviceId), edPublic])),
+  0,
+  idLength,
+);
 
 Uint8List fingerprintFor(CryptoSuite crypto, List<int> edPublic, List<int> xPublic) =>
     crypto.sha256(concatBytes([asciiBytes(labelFingerprint), edPublic, xPublic]));
@@ -140,23 +140,12 @@ class LocalIdentity {
     );
   }
 
-  static Future<LocalIdentity> generate(CryptoSuite crypto) => fromSeeds(
-        crypto,
-        edSeed: crypto.randomBytes(32),
-        xSeed: crypto.randomBytes(32),
-      );
+  static Future<LocalIdentity> generate(CryptoSuite crypto) =>
+      fromSeeds(crypto, edSeed: crypto.randomBytes(32), xSeed: crypto.randomBytes(32));
 
   Future<IdentityCard> card(CryptoSuite crypto, String name) async {
-    final signature = await crypto.sign(
-      edSeed,
-      IdentityCard.signedBytes(edPublic, xPublic, name),
-    );
-    return IdentityCard(
-      edPublic: edPublic,
-      xPublic: xPublic,
-      name: name,
-      signature: signature,
-    );
+    final signature = await crypto.sign(edSeed, IdentityCard.signedBytes(edPublic, xPublic, name));
+    return IdentityCard(edPublic: edPublic, xPublic: xPublic, name: name, signature: signature);
   }
 
   @override

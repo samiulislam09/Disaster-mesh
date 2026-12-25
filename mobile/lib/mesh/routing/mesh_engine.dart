@@ -76,10 +76,12 @@ class _Session {
   Future<void> _chain = Future.value();
 
   void enqueue(Future<void> Function() job) {
-    _chain = _chain.then((_) async {
-      if (closed) return;
-      await job();
-    }).catchError((Object _) {});
+    _chain = _chain
+        .then((_) async {
+          if (closed) return;
+          await job();
+        })
+        .catchError((Object _) {});
   }
 }
 
@@ -116,12 +118,12 @@ class MeshEngine {
     MeshConfig config = const MeshConfig(),
     int Function()? clock,
     DiscoveryScheduler? discoveryScheduler,
-  })  : _config = config,
-        _clock = clock ?? (() => DateTime.now().millisecondsSinceEpoch),
-        _discovery = discoveryScheduler ?? DiscoveryScheduler(),
-        _authorLimiter = AuthorRateLimiter(config),
-        _sealed = SealedBox(crypto),
-        myId = identity.deviceIdHex;
+  }) : _config = config,
+       _clock = clock ?? (() => DateTime.now().millisecondsSinceEpoch),
+       _discovery = discoveryScheduler ?? DiscoveryScheduler(),
+       _authorLimiter = AuthorRateLimiter(config),
+       _sealed = SealedBox(crypto),
+       myId = identity.deviceIdHex;
 
   final CryptoSuite crypto;
   final LocalIdentity identity;
@@ -156,31 +158,31 @@ class MeshEngine {
   Stream<MeshSnapshot> get snapshots => _snapshots.stream;
 
   MeshSnapshot get snapshot => MeshSnapshot(
-        running: _running,
-        transport: transport.status,
-        capabilities: transport.capabilities,
-        sessions: [
-          for (final s in _sessions.values)
-            SessionInfo(
-              endpointId: s.endpointId,
-              peerId: s.peerId,
-              peerName: s.peerName,
-              authenticated: s.authenticated,
-              incoming: s.incoming,
-              openedAt: s.openedAt,
-            ),
-        ],
-        discovered: [
-          for (final e in _discovered.entries)
-            DiscoveredEndpoint(
-              endpointId: e.key,
-              advertisedName: e.value.name,
-              foundAt: e.value.foundAt,
-            ),
-        ],
-        stats: _stats.copy(),
-        lastError: _lastError,
-      );
+    running: _running,
+    transport: transport.status,
+    capabilities: transport.capabilities,
+    sessions: [
+      for (final s in _sessions.values)
+        SessionInfo(
+          endpointId: s.endpointId,
+          peerId: s.peerId,
+          peerName: s.peerName,
+          authenticated: s.authenticated,
+          incoming: s.incoming,
+          openedAt: s.openedAt,
+        ),
+    ],
+    discovered: [
+      for (final e in _discovered.entries)
+        DiscoveredEndpoint(
+          endpointId: e.key,
+          advertisedName: e.value.name,
+          foundAt: e.value.foundAt,
+        ),
+    ],
+    stats: _stats.copy(),
+    lastError: _lastError,
+  );
 
   void _emit() {
     if (!_snapshots.isClosed) _snapshots.add(snapshot);
@@ -257,6 +259,19 @@ class MeshEngine {
     await _snapshots.close();
   }
 
+  /// Starts advertising and discovery again after the radios or permissions
+  /// came back while mesh mode stayed on.
+  Future<void> resumeTransport() async {
+    if (!_running) return;
+    try {
+      await transport.startAdvertising(_advertisedName());
+      await transport.startDiscovery();
+    } on Object catch (e) {
+      _onTransportError(TransportError(TransportErrorKind.unknown, e.toString()));
+    }
+    _emit();
+  }
+
   /// Ends the current pause and scans immediately (user action).
   Future<void> scanNow() async {
     if (!_running) return;
@@ -293,7 +308,9 @@ class MeshEngine {
 
   void _onTransportError(TransportError error) {
     _lastError = error;
-    unawaited(store.logEvent('transport_error', _clock(), detail: '${error.kind.name}: ${error.message}'));
+    unawaited(
+      store.logEvent('transport_error', _clock(), detail: '${error.kind.name}: ${error.message}'),
+    );
     _emit();
   }
 
@@ -384,15 +401,17 @@ class MeshEngine {
         }
         _considerConnect(event.endpointId);
       case EndpointConnectionFailed():
-        unawaited(
-          store.logEvent('connection_failed', _clock(), detail: event.reason),
-        );
+        unawaited(store.logEvent('connection_failed', _clock(), detail: event.reason));
         _considerConnect(event.endpointId);
     }
     _emit();
   }
 
-  Future<void> _close(_Session s, {required bool disconnectTransport, required String reason}) async {
+  Future<void> _close(
+    _Session s, {
+    required bool disconnectTransport,
+    required String reason,
+  }) async {
     if (s.closed) return;
     s.closed = true;
     s.handshakeTimer?.cancel();
@@ -487,7 +506,11 @@ class MeshEngine {
       case ErrorFrame():
         final code = LinkError.fromCode(frame.code);
         if (code == LinkError.rateLimited) return;
-        await _close(s, disconnectTransport: true, reason: 'peer error ${code?.name ?? frame.code}');
+        await _close(
+          s,
+          disconnectTransport: true,
+          reason: 'peer error ${code?.name ?? frame.code}',
+        );
       case ByeFrame():
         await _close(s, disconnectTransport: true, reason: 'peer left');
     }
@@ -810,26 +833,25 @@ class MeshEngine {
       required String senderName,
       required String body,
       GeoPoint? location,
-    }) =>
-        ChatMessagesCompanion.insert(
-          id: env.idHex,
-          conversationId: conversationId,
-          senderId: senderId,
-          senderName: Value(senderName),
-          outgoing: false,
-          kind: Value(location == null ? ChatKind.text : ChatKind.location),
-          body: body,
-          latitude: Value(location?.latitude),
-          longitude: Value(location?.longitude),
-          accuracyMeters: Value(location?.accuracyMeters),
-          locationCapturedAt: Value(location?.capturedAt),
-          locationSource: Value(location?.source.code),
-          state: DeliveryState.delivered.index,
-          createdAt: env.createdAt,
-          expiresAt: env.expiresAt,
-          receivedAt: now,
-          hopCount: Value(hop),
-        );
+    }) => ChatMessagesCompanion.insert(
+      id: env.idHex,
+      conversationId: conversationId,
+      senderId: senderId,
+      senderName: Value(senderName),
+      outgoing: false,
+      kind: Value(location == null ? ChatKind.text : ChatKind.location),
+      body: body,
+      latitude: Value(location?.latitude),
+      longitude: Value(location?.longitude),
+      accuracyMeters: Value(location?.accuracyMeters),
+      locationCapturedAt: Value(location?.capturedAt),
+      locationSource: Value(location?.source.code),
+      state: DeliveryState.delivered.index,
+      createdAt: env.createdAt,
+      expiresAt: env.expiresAt,
+      receivedAt: now,
+      hopCount: Value(hop),
+    );
 
     switch (env.type) {
       case MessageType.directMessage:
@@ -849,29 +871,29 @@ class MeshEngine {
         effects
           ..acknowledge = true
           ..persist = () => store.insertChatMessage(
-                chat(conversationId: senderId, senderName: name, body: body.text),
-                countUnread: !muted,
-              );
+            chat(conversationId: senderId, senderName: name, body: body.text),
+            countUnread: !muted,
+          );
 
       case MessageType.publicBroadcast:
         final p = PublicBroadcastPayload.decode(env.payload);
         effects.persist = () => store.insertChatMessage(
-              chat(conversationId: publicConversationId, senderName: p.senderName, body: p.text),
-              countUnread: !muted,
-            );
+          chat(conversationId: publicConversationId, senderName: p.senderName, body: p.text),
+          countUnread: !muted,
+        );
 
       case MessageType.locationShare:
         if (env.isBroadcast) {
           final p = PublicLocationPayload.decode(env.payload);
           effects.persist = () => store.insertChatMessage(
-                chat(
-                  conversationId: publicConversationId,
-                  senderName: p.senderName,
-                  body: p.note,
-                  location: p.location,
-                ),
-                countUnread: !muted,
-              );
+            chat(
+              conversationId: publicConversationId,
+              senderName: p.senderName,
+              body: p.note,
+              location: p.location,
+            ),
+            countUnread: !muted,
+          );
         } else if (forMe) {
           final clear = await _sealed.open(
             payload: env.payload,
@@ -888,9 +910,9 @@ class MeshEngine {
           effects
             ..acknowledge = true
             ..persist = () => store.insertChatMessage(
-                  chat(conversationId: senderId, senderName: name, body: p.note, location: p.location),
-                  countUnread: !muted,
-                );
+              chat(conversationId: senderId, senderName: name, body: p.note, location: p.location),
+              countUnread: !muted,
+            );
         }
 
       case MessageType.sosAlert:
@@ -975,14 +997,14 @@ class MeshEngine {
           throw const DmpReject(Reject.invalidSignature, 'card');
         }
         effects.persist = () => store.upsertAnnouncedPeer(
-              deviceId: senderId,
-              edPublic: card.edPublic,
-              xPublic: card.xPublic,
-              displayName: card.name,
-              relayCount: hop,
-              reportedBy: via,
-              nowMs: now,
-            );
+          deviceId: senderId,
+          edPublic: card.edPublic,
+          xPublic: card.xPublic,
+          displayName: card.name,
+          relayCount: hop,
+          reportedBy: via,
+          nowMs: now,
+        );
 
       case MessageType.safetyStatus:
         final p = SafetyStatusPayload.decode(env.payload);
@@ -1049,10 +1071,12 @@ class MeshEngine {
         peopleCount: Value(p.peopleCount),
         latitude: p.location == null ? const Value.absent() : Value(p.location!.latitude),
         longitude: p.location == null ? const Value.absent() : Value(p.location!.longitude),
-        accuracyMeters:
-            p.location == null ? const Value.absent() : Value(p.location!.accuracyMeters),
-        locationCapturedAt:
-            p.location == null ? const Value.absent() : Value(p.location!.capturedAt),
+        accuracyMeters: p.location == null
+            ? const Value.absent()
+            : Value(p.location!.accuracyMeters),
+        locationCapturedAt: p.location == null
+            ? const Value.absent()
+            : Value(p.location!.capturedAt),
         locationSource: p.location == null ? const Value.absent() : Value(p.location!.source.code),
       ),
     );
@@ -1204,10 +1228,7 @@ class MeshEngine {
             ids: [for (final id in wanted) hexDecode(id)],
           ).encode(),
         );
-        await _sendFrame(
-          s,
-          EnvelopeFrame(hopCount: 0, ageSeconds: 0, envelope: response.encode()),
-        );
+        await _sendFrame(s, EnvelopeFrame(hopCount: 0, ageSeconds: 0, envelope: response.encode()));
       } else {
         final p = SyncResponsePayload.decode(env.payload);
         if (!bytesEqual(p.sessionTag, s.sessionTag!) || s.pages.isEmpty) return;
@@ -1364,27 +1385,26 @@ class MeshEngine {
     required String conversationId,
     required String body,
     GeoPoint? location,
-  }) =>
-      ChatMessagesCompanion.insert(
-        id: env.idHex,
-        conversationId: conversationId,
-        senderId: myId,
-        senderName: Value(displayName()),
-        outgoing: true,
-        kind: Value(location == null ? ChatKind.text : ChatKind.location),
-        body: body,
-        latitude: Value(location?.latitude),
-        longitude: Value(location?.longitude),
-        accuracyMeters: Value(location?.accuracyMeters),
-        locationCapturedAt: Value(location?.capturedAt),
-        locationSource: Value(location?.source.code),
-        state: DeliveryState.queued.index,
-        createdAt: env.createdAt,
-        expiresAt: env.expiresAt,
-        receivedAt: env.createdAt,
-        readLocally: const Value(true),
-        readAckSent: const Value(true),
-      );
+  }) => ChatMessagesCompanion.insert(
+    id: env.idHex,
+    conversationId: conversationId,
+    senderId: myId,
+    senderName: Value(displayName()),
+    outgoing: true,
+    kind: Value(location == null ? ChatKind.text : ChatKind.location),
+    body: body,
+    latitude: Value(location?.latitude),
+    longitude: Value(location?.longitude),
+    accuracyMeters: Value(location?.accuracyMeters),
+    locationCapturedAt: Value(location?.capturedAt),
+    locationSource: Value(location?.source.code),
+    state: DeliveryState.queued.index,
+    createdAt: env.createdAt,
+    expiresAt: env.expiresAt,
+    receivedAt: env.createdAt,
+    readLocally: const Value(true),
+    readAckSent: const Value(true),
+  );
 
   Future<Uint8List> _recipientKey(String recipientIdHex) async {
     if (recipientIdHex == myId) throw const MeshException(MeshFailure.invalid);
@@ -1419,9 +1439,9 @@ class MeshEngine {
       env,
       _Effects()
         ..persist = () => store.insertChatMessage(
-              _outgoingChat(env, conversationId: recipientIdHex, body: trimmed),
-              countUnread: false,
-            ),
+          _outgoingChat(env, conversationId: recipientIdHex, body: trimmed),
+          countUnread: false,
+        ),
     );
     return env.idHex;
   }
@@ -1445,9 +1465,9 @@ class MeshEngine {
       env,
       _Effects()
         ..persist = () => store.insertChatMessage(
-              _outgoingChat(env, conversationId: publicConversationId, body: trimmed),
-              countUnread: false,
-            ),
+          _outgoingChat(env, conversationId: publicConversationId, body: trimmed),
+          countUnread: false,
+        ),
     );
     return env.idHex;
   }
@@ -1467,7 +1487,11 @@ class MeshEngine {
       recipientId: recipientIdHex == null ? null : hexDecode(recipientIdHex),
       ttl: ttl ?? _config.broadcastTtl,
       payload: (header) async => xPublic == null
-          ? PublicLocationPayload(senderName: displayName(), location: location, note: note).encode()
+          ? PublicLocationPayload(
+              senderName: displayName(),
+              location: location,
+              note: note,
+            ).encode()
           : await _sealed.seal(
               plaintext: PrivateLocationBody(location: location, note: note).encode(),
               recipientXPublic: xPublic,
@@ -1478,14 +1502,14 @@ class MeshEngine {
       env,
       _Effects()
         ..persist = () => store.insertChatMessage(
-              _outgoingChat(
-                env,
-                conversationId: recipientIdHex ?? publicConversationId,
-                body: clampUtf8(note, 200),
-                location: location,
-              ),
-              countUnread: false,
-            ),
+          _outgoingChat(
+            env,
+            conversationId: recipientIdHex ?? publicConversationId,
+            body: clampUtf8(note, 200),
+            location: location,
+          ),
+          countUnread: false,
+        ),
     );
     return env.idHex;
   }
@@ -1517,28 +1541,28 @@ class MeshEngine {
       env,
       _Effects()
         ..persist = () => store.insertEmergency(
-              EmergencyAlertsCompanion.insert(
-                id: env.idHex,
-                senderId: myId,
-                senderName: displayName(),
-                category: category.code,
-                description: clampUtf8(description.trim(), 500),
-                peopleCount: peopleCount.clamp(0, 0xffff),
-                latitude: Value(location?.latitude),
-                longitude: Value(location?.longitude),
-                accuracyMeters: Value(location?.accuracyMeters),
-                locationCapturedAt: Value(location?.capturedAt),
-                locationSource: Value(location?.source.code),
-                createdAt: env.createdAt,
-                expiresAt: env.expiresAt,
-                localExpiry: env.expiresAt,
-                status: SosStatus.active.code,
-                statusUpdatedAt: env.createdAt,
-                isOwn: true,
-                hopCount: 0,
-                receivedAt: env.createdAt,
-              ),
-            ),
+          EmergencyAlertsCompanion.insert(
+            id: env.idHex,
+            senderId: myId,
+            senderName: displayName(),
+            category: category.code,
+            description: clampUtf8(description.trim(), 500),
+            peopleCount: peopleCount.clamp(0, 0xffff),
+            latitude: Value(location?.latitude),
+            longitude: Value(location?.longitude),
+            accuracyMeters: Value(location?.accuracyMeters),
+            locationCapturedAt: Value(location?.capturedAt),
+            locationSource: Value(location?.source.code),
+            createdAt: env.createdAt,
+            expiresAt: env.expiresAt,
+            localExpiry: env.expiresAt,
+            status: SosStatus.active.code,
+            statusUpdatedAt: env.createdAt,
+            isOwn: true,
+            hopCount: 0,
+            receivedAt: env.createdAt,
+          ),
+        ),
     );
     return env.idHex;
   }
@@ -1618,24 +1642,24 @@ class MeshEngine {
       env,
       _Effects()
         ..persist = () => store.putSafetyStatus(
-              SafetyStatusesCompanion.insert(
-                senderId: myId,
-                messageId: env.idHex,
-                senderName: displayName(),
-                status: status.code,
-                note: clampUtf8(note.trim(), 200),
-                latitude: Value(location?.latitude),
-                longitude: Value(location?.longitude),
-                accuracyMeters: Value(location?.accuracyMeters),
-                locationCapturedAt: Value(location?.capturedAt),
-                createdAt: env.createdAt,
-                expiresAt: env.expiresAt,
-                localExpiry: env.expiresAt,
-                receivedAt: env.createdAt,
-                isOwn: true,
-                hopCount: 0,
-              ),
-            ),
+          SafetyStatusesCompanion.insert(
+            senderId: myId,
+            messageId: env.idHex,
+            senderName: displayName(),
+            status: status.code,
+            note: clampUtf8(note.trim(), 200),
+            latitude: Value(location?.latitude),
+            longitude: Value(location?.longitude),
+            accuracyMeters: Value(location?.accuracyMeters),
+            locationCapturedAt: Value(location?.capturedAt),
+            createdAt: env.createdAt,
+            expiresAt: env.expiresAt,
+            localExpiry: env.expiresAt,
+            receivedAt: env.createdAt,
+            isOwn: true,
+            hopCount: 0,
+          ),
+        ),
     );
     return env.idHex;
   }

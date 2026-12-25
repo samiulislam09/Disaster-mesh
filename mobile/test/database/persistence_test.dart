@@ -34,9 +34,9 @@ void main() {
     await mesh.settle();
     expect(await mesh['B'].holdsBody(id), isTrue);
     final idA = mesh['A'].id;
-    final connectedBefore = await (mesh['B'].db.select(mesh['B'].db.peers)
-          ..where((t) => t.connected.equals(true)))
-        .get();
+    final connectedBefore = await (mesh['B'].db.select(
+      mesh['B'].db.peers,
+    )..where((t) => t.connected.equals(true))).get();
     expect(connectedBefore, hasLength(1));
     await mesh.dispose();
 
@@ -51,9 +51,9 @@ void main() {
     expect(sent.body, 'survives restart');
     expect(sent.state, DeliveryState.forwarded.index);
     expect(await mesh['B'].holdsBody(id), isTrue);
-    final stale = await (mesh['B'].db.select(mesh['B'].db.peers)
-          ..where((t) => t.connected.equals(true)))
-        .get();
+    final stale = await (mesh['B'].db.select(
+      mesh['B'].db.peers,
+    )..where((t) => t.connected.equals(true))).get();
     expect(stale, isEmpty, reason: 'no link is assumed to survive a restart');
 
     // The restarted relay completes the delivery.
@@ -72,38 +72,38 @@ void main() {
     addTearDown(db.close);
     final store = MeshStore(db);
     MessageInventoryCompanion row() => MessageInventoryCompanion.insert(
-          id: 'aa' * 16,
-          type: MessageType.publicBroadcast.code,
-          priority: 1,
-          senderId: 'bb' * 16,
-          recipientId: '00' * 16,
-          createdAt: 1000,
-          expiresAt: 2000,
-          localExpiry: 2000,
-          purgeAt: 3000,
-          receivedAt: 1000,
-          ageAtReceipt: 0,
-          hopCount: 0,
-          maxHops: 10,
-          isOwn: false,
-          forMe: false,
-          size: 0,
-        );
+      id: 'aa' * 16,
+      type: MessageType.publicBroadcast.code,
+      priority: 1,
+      senderId: 'bb' * 16,
+      recipientId: '00' * 16,
+      createdAt: 1000,
+      expiresAt: 2000,
+      localExpiry: 2000,
+      purgeAt: 3000,
+      receivedAt: 1000,
+      ageAtReceipt: 0,
+      hopCount: 0,
+      maxHops: 10,
+      isOwn: false,
+      forMe: false,
+      size: 0,
+    );
     await store.insertInventory(row());
     await expectLater(store.insertInventory(row()), throwsA(isA<SqliteException>()));
     expect(await db.select(db.messageInventory).get(), hasLength(1));
 
     ChatMessagesCompanion chat() => ChatMessagesCompanion.insert(
-          id: 'aa' * 16,
-          conversationId: 'public',
-          senderId: 'bb' * 16,
-          outgoing: false,
-          body: 'once',
-          state: DeliveryState.delivered.index,
-          createdAt: 1000,
-          expiresAt: 2000,
-          receivedAt: 1000,
-        );
+      id: 'aa' * 16,
+      conversationId: 'public',
+      senderId: 'bb' * 16,
+      outgoing: false,
+      body: 'once',
+      state: DeliveryState.delivered.index,
+      createdAt: 1000,
+      expiresAt: 2000,
+      receivedAt: 1000,
+    );
     await store.insertChatMessage(chat(), countUnread: true);
     await store.insertChatMessage(chat(), countUnread: true);
     expect(await db.select(db.chatMessages).get(), hasLength(1));
@@ -131,7 +131,9 @@ void main() {
     // Build a genuine version-1 file: the current schema minus what
     // version 2 introduced.
     final v2 = AppDatabase(NativeDatabase(file));
-    await v2.into(v2.contacts).insert(
+    await v2
+        .into(v2.contacts)
+        .insert(
           ContactsCompanion.insert(
             deviceId: 'cc' * 16,
             edPublic: Uint8List(32),
@@ -153,7 +155,9 @@ void main() {
     expect(contact.displayName, 'Karim');
     expect(contact.verified, isTrue);
     expect(contact.muted, isFalse, reason: 'new column takes its default');
-    await db.into(db.emergencyResponses).insert(
+    await db
+        .into(db.emergencyResponses)
+        .insert(
           EmergencyResponsesCompanion.insert(
             id: 'r1',
             emergencyId: 'e1',
@@ -182,15 +186,18 @@ void main() {
     mesh.link('A', 'B');
     await mesh.settle();
 
-    final shortLived = await mesh['A']
-        .engine
-        .sendPublicBroadcast('gone soon', ttl: const Duration(minutes: 1));
-    final sos = await mesh['A']
-        .engine
-        .sendSos(category: SosCategory.shelterNeeded, ttl: const Duration(minutes: 30));
-    await mesh['A']
-        .engine
-        .sendSafetyStatus(status: SafetyState.safe, ttl: const Duration(minutes: 30));
+    final shortLived = await mesh['A'].engine.sendPublicBroadcast(
+      'gone soon',
+      ttl: const Duration(minutes: 1),
+    );
+    final sos = await mesh['A'].engine.sendSos(
+      category: SosCategory.shelterNeeded,
+      ttl: const Duration(minutes: 30),
+    );
+    await mesh['A'].engine.sendSafetyStatus(
+      status: SafetyState.safe,
+      ttl: const Duration(minutes: 30),
+    );
     await mesh.settle();
     expect(await mesh['B'].store.safetyStatus(mesh['A'].id), isNotNull);
     for (var i = 0; i < 40; i++) {
@@ -198,10 +205,7 @@ void main() {
     }
 
     mesh.advance(const Duration(minutes: 2));
-    final swept = await mesh['B'].store.sweep(
-      mesh.now,
-      const MeshConfig(maxNetworkEvents: 10),
-    );
+    final swept = await mesh['B'].store.sweep(mesh.now, const MeshConfig(maxNetworkEvents: 10));
     expect(swept.bodies, greaterThanOrEqualTo(1));
     expect(await mesh['B'].holdsBody(shortLived), isFalse);
     expect(await mesh['B'].hasSeen(shortLived), isTrue);
@@ -217,10 +221,12 @@ void main() {
     final later = await mesh['B'].store.sweep(mesh.now, mesh['B'].engine.config);
     expect(later.tombstones, greaterThanOrEqualTo(3));
     expect(await mesh['B'].hasSeen(shortLived), isFalse);
-    final orphans = await mesh['B'].db.customSelect(
-      'SELECT COUNT(*) AS c FROM forwarding_history '
-      'WHERE message_id NOT IN (SELECT id FROM message_inventory)',
-    ).getSingle();
+    final orphans = await mesh['B'].db
+        .customSelect(
+          'SELECT COUNT(*) AS c FROM forwarding_history '
+          'WHERE message_id NOT IN (SELECT id FROM message_inventory)',
+        )
+        .getSingle();
     expect(orphans.read<int>('c'), 0);
   });
 }

@@ -103,13 +103,17 @@ class TransportStatus {
   final bool available;
   final String detail;
 
-  TransportStatus copyWith({bool? advertising, bool? discovering, bool? available, String? detail}) =>
-      TransportStatus(
-        advertising: advertising ?? this.advertising,
-        discovering: discovering ?? this.discovering,
-        available: available ?? this.available,
-        detail: detail ?? this.detail,
-      );
+  TransportStatus copyWith({
+    bool? advertising,
+    bool? discovering,
+    bool? available,
+    String? detail,
+  }) => TransportStatus(
+    advertising: advertising ?? this.advertising,
+    discovering: discovering ?? this.discovering,
+    available: available ?? this.available,
+    detail: detail ?? this.detail,
+  );
 }
 
 /// Link transport used by the mesh engine. The engine knows nothing about

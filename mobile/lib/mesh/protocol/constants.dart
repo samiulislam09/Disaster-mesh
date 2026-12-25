@@ -43,19 +43,39 @@ enum Priority {
   const Priority(this.code);
   final int code;
 
-  static Priority? fromCode(int code) =>
-      code >= 0 && code < values.length ? values[code] : null;
+  static Priority? fromCode(int code) => code >= 0 && code < values.length ? values[code] : null;
 }
 
 enum RecipientRule { required, none, optional }
 
 enum MessageType {
-  directMessage(1, 'DIRECT_MESSAGE', RecipientRule.required, Priority.normal, Duration(hours: 72), 16),
-  publicBroadcast(2, 'PUBLIC_BROADCAST', RecipientRule.none, Priority.normal, Duration(hours: 12), 16),
+  directMessage(
+    1,
+    'DIRECT_MESSAGE',
+    RecipientRule.required,
+    Priority.normal,
+    Duration(hours: 72),
+    16,
+  ),
+  publicBroadcast(
+    2,
+    'PUBLIC_BROADCAST',
+    RecipientRule.none,
+    Priority.normal,
+    Duration(hours: 12),
+    16,
+  ),
   sosAlert(3, 'SOS_ALERT', RecipientRule.none, Priority.emergency, Duration(hours: 24), 16),
   sosUpdate(4, 'SOS_UPDATE', RecipientRule.none, Priority.emergency, Duration(hours: 24), 16),
   sosCancel(5, 'SOS_CANCEL', RecipientRule.none, Priority.emergency, Duration(hours: 24), 16),
-  locationShare(6, 'LOCATION_SHARE', RecipientRule.optional, Priority.normal, Duration(hours: 24), 16),
+  locationShare(
+    6,
+    'LOCATION_SHARE',
+    RecipientRule.optional,
+    Priority.normal,
+    Duration(hours: 24),
+    16,
+  ),
   deliveryAck(7, 'DELIVERY_ACK', RecipientRule.required, Priority.high, Duration(hours: 72), 16),
   readAck(8, 'READ_ACK', RecipientRule.required, Priority.high, Duration(hours: 72), 16),
   peerAnnouncement(9, 'PEER_ANNOUNCEMENT', RecipientRule.none, Priority.low, Duration(hours: 6), 4),

@@ -144,9 +144,11 @@ void main() {
     await chain(['A', 'B']);
     await mesh.add('C');
     await mesh.introduce('A', 'C');
-    final id = await mesh['A']
-        .engine
-        .sendDirectMessage(mesh['C'].id, 'short lived', ttl: const Duration(minutes: 5));
+    final id = await mesh['A'].engine.sendDirectMessage(
+      mesh['C'].id,
+      'short lived',
+      ttl: const Duration(minutes: 5),
+    );
     await mesh.settle();
     expect(await mesh['B'].holdsBody(id), isTrue);
 
@@ -167,9 +169,10 @@ void main() {
     // still look fresh to it after the lifetime has passed.
     await mesh.add('B', clockOffsetMs: -const Duration(hours: 2).inMilliseconds);
     await mesh.add('C', clockOffsetMs: -const Duration(hours: 2).inMilliseconds);
-    final id = await mesh['A']
-        .engine
-        .sendPublicBroadcast('ten minutes', ttl: const Duration(minutes: 10));
+    final id = await mesh['A'].engine.sendPublicBroadcast(
+      'ten minutes',
+      ttl: const Duration(minutes: 10),
+    );
     mesh.advance(const Duration(minutes: 4));
     mesh.link('A', 'B');
     await mesh.settle();
@@ -386,7 +389,9 @@ void main() {
     await mesh.add('A');
     expect(
       () => mesh['A'].engine.sendDirectMessage('00' * 16, 'nobody'),
-      throwsA(isA<MeshException>().having((e) => e.reason, 'reason', MeshFailure.unknownRecipientKey)),
+      throwsA(
+        isA<MeshException>().having((e) => e.reason, 'reason', MeshFailure.unknownRecipientKey),
+      ),
     );
   });
 }

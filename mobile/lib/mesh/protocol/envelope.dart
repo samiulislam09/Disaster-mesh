@@ -76,10 +76,10 @@ class Envelope {
   }
 
   static Uint8List _messageId(CryptoSuite crypto, List<int> body) => Uint8List.sublistView(
-        crypto.sha256(concatBytes([asciiBytes(labelMessageId), body])),
-        0,
-        idLength,
-      );
+    crypto.sha256(concatBytes([asciiBytes(labelMessageId), body])),
+    0,
+    idLength,
+  );
 
   /// Builds and signs an envelope from a header produced by [buildHeader].
   static Future<Envelope> seal({
@@ -197,11 +197,8 @@ class Envelope {
     }
   }
 
-  Future<bool> verifySignature(CryptoSuite crypto) => crypto.verify(
-        senderKey,
-        concatBytes([asciiBytes(labelEnvelope), body]),
-        signature,
-      );
+  Future<bool> verifySignature(CryptoSuite crypto) =>
+      crypto.verify(senderKey, concatBytes([asciiBytes(labelEnvelope), body]), signature);
 
   @override
   String toString() => 'Envelope(${type.wireName} $idHex)';

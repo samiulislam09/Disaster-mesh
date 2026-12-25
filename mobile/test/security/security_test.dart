@@ -36,10 +36,10 @@ void main() {
       mesh[node].engine.snapshot.stats.rejected[reason] ?? 0;
 
   Future<LocalIdentity> stranger(String label) => LocalIdentity.fromSeeds(
-        mesh.crypto,
-        edSeed: TestMesh.seed(label, 1),
-        xSeed: TestMesh.seed(label, 2),
-      );
+    mesh.crypto,
+    edSeed: TestMesh.seed(label, 1),
+    xSeed: TestMesh.seed(label, 2),
+  );
 
   group('signatures', () {
     test('an envelope with an invalid signature is rejected and not recorded', () async {
@@ -165,16 +165,19 @@ void main() {
       expect(await mesh['B'].hasSeen(env.idHex), isTrue);
       final events = await mesh['B'].db.select(mesh['B'].db.networkEvents).get();
       expect(events.map((e) => e.kind), contains('undecryptable_message'));
-      final acks = await (mesh['B'].db.select(mesh['B'].db.messageInventory)
-            ..where((t) => t.type.equals(MessageType.deliveryAck.code)))
-          .get();
+      final acks = await (mesh['B'].db.select(
+        mesh['B'].db.messageInventory,
+      )..where((t) => t.type.equals(MessageType.deliveryAck.code))).get();
       expect(acks, isEmpty);
     });
 
     test('ciphertext copied into another sender\'s envelope does not open', () async {
       await pair();
       final id = await mesh['A'].engine.sendDirectMessage(mesh['B'].id, 'original');
-      final original = Envelope.decode(mesh.crypto, (await mesh['A'].store.inventory(id))!.envelope!);
+      final original = Envelope.decode(
+        mesh.crypto,
+        (await mesh['A'].store.inventory(id))!.envelope!,
+      );
       final mallory = await stranger('mallory');
       final copy = await forgeEnvelope(
         mesh.crypto,
@@ -201,11 +204,11 @@ void main() {
       );
       expect(sealed.length, 4 + SealedBox.overhead);
       Future<Uint8List?> open(List<int> payload, List<int> aad) => box.open(
-            payload: payload,
-            recipientXSeed: bob.xSeed,
-            recipientXPublic: bob.xPublic,
-            header: aad,
-          );
+        payload: payload,
+        recipientXSeed: bob.xSeed,
+        recipientXPublic: bob.xPublic,
+        header: aad,
+      );
       expect(await open(sealed, header), [1, 2, 3, 4]);
       final flipped = Uint8List.fromList(sealed)..[60] ^= 1;
       expect(await open(flipped, header), isNull);
@@ -234,9 +237,10 @@ void main() {
 
     test('after the tombstone is purged a replay is rejected as expired', () async {
       await pair();
-      final id = await mesh['A']
-          .engine
-          .sendPublicBroadcast('old news', ttl: const Duration(minutes: 10));
+      final id = await mesh['A'].engine.sendPublicBroadcast(
+        'old news',
+        ttl: const Duration(minutes: 10),
+      );
       await mesh.settle();
       final bytes = (await mesh['A'].store.inventory(id))!.envelope!;
 
@@ -279,7 +283,11 @@ void main() {
         ..injectPayload('A', Uint8List(0));
       await mesh.settle();
       expect(rejected('B', Reject.malformed), 4);
-      expect(mesh['B'].engine.snapshot.sessions, hasLength(1), reason: 'below the disconnect budget');
+      expect(
+        mesh['B'].engine.snapshot.sessions,
+        hasLength(1),
+        reason: 'below the disconnect budget',
+      );
     });
 
     test('a link that keeps sending garbage is closed', () async {
@@ -358,13 +366,12 @@ void main() {
     test('unsupported version, unknown type and field rule violations', () async {
       await pair();
       Future<Uint8List> base() async => (await forgeEnvelope(
-            mesh.crypto,
-            mesh['A'].identity,
-            type: MessageType.publicBroadcast,
-            payload: const PublicBroadcastPayload(senderName: 'A', text: 'x').encode(),
-            createdAt: mesh.now,
-          ))
-              .encode();
+        mesh.crypto,
+        mesh['A'].identity,
+        type: MessageType.publicBroadcast,
+        payload: const PublicBroadcastPayload(senderName: 'A', text: 'x').encode(),
+        createdAt: mesh.now,
+      )).encode();
 
       final v2 = await base()
         ..[0] = 2;
@@ -456,10 +463,10 @@ void main() {
       mesh.link('B', 'C');
       await mesh.settle();
       final sos = await mesh['A'].engine.sendSos(
-            category: SosCategory.floodRescue,
-            description: 'roof of the clinic',
-            peopleCount: 4,
-          );
+        category: SosCategory.floodRescue,
+        description: 'roof of the clinic',
+        peopleCount: 4,
+      );
       await mesh.settle();
       expect((await mesh['C'].store.emergency(sos))!.status, SosStatus.active.code);
 
@@ -518,10 +525,7 @@ void main() {
         expect(e.status, SosStatus.cancelled.code, reason: n);
         expect(e.statusNote, 'safe now');
       }
-      expect(
-        () => mesh['A'].engine.updateSos(sos, SosStatus.active),
-        returnsNormally,
-      );
+      expect(() => mesh['A'].engine.updateSos(sos, SosStatus.active), returnsNormally);
       await mesh.settle();
       expect((await mesh['C'].store.emergency(sos))!.status, SosStatus.cancelled.code);
     });
@@ -721,7 +725,9 @@ void main() {
       await mesh.add('A');
       await mesh.add('B');
       await mesh.add('C');
-      await mesh['B'].db.into(mesh['B'].db.contacts).insert(
+      await mesh['B'].db
+          .into(mesh['B'].db.contacts)
+          .insert(
             ContactsCompanion.insert(
               deviceId: mesh['A'].id,
               edPublic: mesh['A'].identity.edPublic,

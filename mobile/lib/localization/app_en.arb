@@ -1,0 +1,508 @@
+{
+  "@@locale": "en",
+  "appName": "DisasterMesh",
+  "tagline": "Offline emergency messaging between nearby phones",
+  "navHome": "Home",
+  "navMessages": "Messages",
+  "navEmergency": "Emergency",
+  "navNetwork": "Network",
+  "navSettings": "Settings",
+  "actionContinue": "Continue",
+  "actionBack": "Back",
+  "actionCancel": "Cancel",
+  "actionSave": "Save",
+  "actionSend": "Send",
+  "actionRetry": "Retry",
+  "actionDelete": "Delete",
+  "actionCopy": "Copy",
+  "actionClose": "Close",
+  "actionDone": "Done",
+  "actionOpenSettings": "Open system settings",
+  "actionSkip": "Not now",
+  "copied": "Copied",
+  "unavailable": "Not available",
+  "unknownName": "Unknown",
+  "you": "You",
+  "experimentalBanner": "Experimental software. Delivery is not guaranteed and official emergency services are not notified.",
+  "onboardingWelcomeTitle": "Communicate when networks are down",
+  "onboardingWelcomeBody": "DisasterMesh passes messages directly between nearby phones over Bluetooth and Wi-Fi. No internet, SIM card or account is needed.",
+  "onboardingHowTitle": "How it works",
+  "onboardingHow1": "Phones that run DisasterMesh find each other when they are close.",
+  "onboardingHow2": "A message can travel through several phones to reach someone further away.",
+  "onboardingHow3": "If nobody is in range, the message waits and is passed on later.",
+  "onboardingLimitsTitle": "Know the limits",
+  "onboardingLimitsBody": "It only works where other people nearby also use the app. Range between two phones is short. It does not contact police, fire service or ambulance.",
+  "languageTitle": "Language",
+  "languageEnglish": "English",
+  "languageBengali": "বাংলা",
+  "identityTitle": "Create your identity",
+  "identityBody": "Choose the name others will see. A cryptographic identity is generated on this phone. No phone number, email or password is needed.",
+  "identityNameLabel": "Display name",
+  "identityNameHint": "For example: Rahim, Mirpur 10",
+  "identityNameEmpty": "Enter a name",
+  "identityCreate": "Create identity",
+  "identityCreating": "Generating keys…",
+  "identityCreatedTitle": "Identity created",
+  "identityCreatedBody": "Your keys are stored only on this phone. If you uninstall the app or lose the phone, this identity cannot be recovered.",
+  "identityDeviceId": "Device ID",
+  "identityFingerprint": "Key fingerprint",
+  "identityError": "Could not create the identity. Try again.",
+  "permissionsTitle": "Permissions",
+  "permissionsBody": "DisasterMesh needs these to find and connect to nearby phones. Nothing is sent to any server.",
+  "permissionNearbyTitle": "Nearby devices",
+  "permissionNearbyBody": "Bluetooth and Wi-Fi are used to discover other phones and exchange messages with them.",
+  "permissionLocationTitle": "Location",
+  "permissionLocationBody": "On this Android version, scanning for nearby devices requires the location permission. Your position is shared only when you choose to share it.",
+  "permissionNotificationTitle": "Notifications",
+  "permissionNotificationBody": "Android shows a permanent notification while mesh mode runs in the background.",
+  "permissionGranted": "Granted",
+  "permissionMissing": "Not granted",
+  "permissionGrant": "Grant permissions",
+  "permissionDeniedHelp": "Some permissions were denied. Mesh mode cannot start without them. You can grant them in system settings.",
+  "permissionPlayServices": "Google Play services is missing or out of date. The current transport (Nearby Connections) cannot run on this phone.",
+  "permissionBattery": "Some phone makers stop background apps to save battery. If mesh mode stops by itself, exempt DisasterMesh from battery optimisation in system settings.",
+  "activateMesh": "Start mesh communication",
+  "meshOn": "Mesh is on",
+  "meshOff": "Mesh is off",
+  "meshStart": "Start mesh",
+  "meshStop": "Stop mesh",
+  "meshSearching": "Searching for nearby phones",
+  "meshIdle": "On, scan paused to save battery",
+  "meshUnavailable": "Mesh cannot run right now",
+  "problemBluetoothOff": "Bluetooth is turned off. Turn it on to connect to nearby phones.",
+  "problemWifiOff": "Wi-Fi is turned off. Connections still work over Bluetooth but are slower.",
+  "problemLocationOff": "Location is turned off. This Android version needs it to scan for nearby phones.",
+  "problemPermissions": "Required permissions are missing.",
+  "problemPlayServices": "Google Play services is not available.",
+  "problemServiceRefused": "Android did not allow the background service to start. Open the app and try again.",
+  "problemNoIdentity": "Create your identity first.",
+  "fixPermissions": "Review permissions",
+  "dashboardPeers": "Connected peers",
+  "dashboardPending": "Pending messages",
+  "dashboardInternet": "Internet",
+  "internetNone": "No network interface",
+  "internetWifi": "Wi-Fi attached (reachability not checked)",
+  "internetMobile": "Mobile data attached (reachability not checked)",
+  "internetOther": "Other network attached (reachability not checked)",
+  "internetNotNeeded": "DisasterMesh does not use the internet.",
+  "dashboardRecentAlerts": "Recent emergency alerts",
+  "dashboardNoAlerts": "No emergency alerts received.",
+  "dashboardSafetyAction": "Share your safety status",
+  "dashboardSeeAll": "See all",
+  "sosButton": "SOS",
+  "sosButtonHint": "Send an emergency alert",
+  "messagesTitle": "Messages",
+  "messagesEmpty": "No conversations yet.",
+  "messagesEmptyHint": "Add a contact by scanning their code, or write to everyone nearby.",
+  "messagesSearch": "Search conversations",
+  "messagesNoResults": "Nothing found.",
+  "messagesNew": "New message",
+  "publicChannel": "Nearby broadcast",
+  "publicChannelSubtitle": "Readable by everyone the message reaches",
+  "publicWarning": "Public: not encrypted. Anyone running DisasterMesh who receives this can read it.",
+  "privateNotice": "Private: encrypted so that only the recipient can read it. Relays see who it is for, not what it says.",
+  "chatHint": "Write a message",
+  "chatEmpty": "No messages yet.",
+  "chatTooLong": "The message is too long.",
+  "chatKeyUnknown": "This person's encryption key is not known yet. Scan their contact code, or wait until their phone has been seen on the mesh.",
+  "chatRateLimited": "Too many messages in a short time. Wait a few minutes.",
+  "chatBlocked": "You blocked this contact.",
+  "chatSendFailed": "The message could not be sent.",
+  "chatDeleteConversation": "Delete conversation",
+  "chatDeleteConfirm": "Delete this conversation from this phone? Copies on other phones are not affected.",
+  "chatShareLocation": "Share my location",
+  "chatLocationMessage": "Location",
+  "chatHops": "{count, plural, =0{direct} =1{via 1 relay} other{via {count} relays}}",
+  "@chatHops": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stateCreated": "Created",
+  "stateQueued": "Waiting for a peer",
+  "stateForwarded": "Handed to a peer",
+  "stateDelivered": "Delivered",
+  "stateRead": "Read",
+  "stateExpired": "Expired undelivered",
+  "stateFailed": "Failed",
+  "stateForwardedHelp": "A nearby phone accepted the message. This does not mean the recipient has it.",
+  "stateBroadcastSent": "Passed to a peer",
+  "unverified": "Unverified",
+  "verified": "Verified",
+  "unverifiedHelp": "This name was sent by the device itself and has not been checked.",
+  "emergencyTitle": "Emergency",
+  "emergencyFeedTitle": "Emergency alerts",
+  "emergencyFeedEmpty": "No emergency alerts.",
+  "emergencyFeedEmptyHint": "Alerts from phones on the mesh appear here.",
+  "emergencyActive": "Active",
+  "emergencyPast": "Ended",
+  "emergencyMine": "Your alert",
+  "sosTitle": "Send SOS",
+  "sosCategory": "What is the emergency?",
+  "sosDescription": "Details (optional)",
+  "sosDescriptionHint": "Where exactly, what is needed",
+  "sosPeople": "People needing help",
+  "sosIncludeLocation": "Include my location",
+  "sosLocationPending": "Getting position…",
+  "sosLocationNone": "No position available. The alert will be sent without coordinates.",
+  "sosHoldToSend": "Hold to send SOS",
+  "sosHoldHint": "Keep holding for 2 seconds",
+  "sosAccessibleConfirm": "Send without holding",
+  "sosConfirmTitle": "Send this SOS?",
+  "sosConfirmBody": "It is broadcast publicly to nearby phones and passed on by them.",
+  "sosDisclaimer": "An SOS is passed from phone to phone. Delivery is not guaranteed, and police, fire service and ambulance are not notified. If you can reach them another way, do that too.",
+  "sosSent": "SOS created. It is passed on whenever a phone is in range.",
+  "sosSentNoPeers": "SOS created, but no phone is connected right now. It will be sent when one comes into range.",
+  "sosMeshOff": "Mesh is off, so the SOS cannot leave this phone. Start mesh first.",
+  "sosRateLimited": "You sent several alerts recently. Update your existing alert instead, or wait a few minutes.",
+  "sosCatMedical": "Medical emergency",
+  "sosCatFlood": "Flood rescue",
+  "sosCatTrapped": "Trapped person",
+  "sosCatFire": "Fire",
+  "sosCatFood": "Food shortage",
+  "sosCatWater": "Drinking water shortage",
+  "sosCatShelter": "Shelter needed",
+  "sosCatMissing": "Missing person",
+  "sosCatOther": "Other emergency",
+  "sosStatusActive": "Active",
+  "sosStatusOffered": "Sender reports help was offered",
+  "sosStatusReported": "Sender reports help arrived",
+  "sosStatusResolved": "Resolved by sender",
+  "sosStatusCancelled": "Cancelled by sender",
+  "sosStatusExpired": "Expired",
+  "sosDetailTitle": "Emergency alert",
+  "sosFrom": "From",
+  "sosPeopleCount": "{count, plural, =1{1 person} other{{count} people}}",
+  "@sosPeopleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sosReceivedVia": "Received",
+  "sosCreatedAt": "Sent",
+  "sosExpiresAt": "Expires",
+  "sosNoLocation": "No location included",
+  "sosResponses": "Responses from others",
+  "sosResponsesNote": "These are unconfirmed messages from other users. They do not prove that help is on the way.",
+  "sosNoResponses": "No responses received.",
+  "sosRespondOffer": "I can help",
+  "sosRespondReport": "I reached them",
+  "sosResponseOffered": "offers to help",
+  "sosResponseReported": "reports reaching the sender",
+  "sosResponseNote": "Note (optional)",
+  "sosResponseSent": "Your response was queued.",
+  "sosOwnerActions": "Update your alert",
+  "sosMarkResolved": "Mark as resolved",
+  "sosMarkHelpArrived": "Help has arrived",
+  "sosCancel": "Cancel alert",
+  "sosCancelConfirm": "Cancel this alert? Phones that received it will be told it was cancelled, once the cancellation reaches them.",
+  "sosUpdated": "Update queued.",
+  "locationTitle": "Location",
+  "locationGet": "Get GPS position",
+  "locationGetting": "Waiting for a GPS fix…",
+  "locationGettingHint": "Without internet a first fix can take several minutes. Stay under open sky.",
+  "locationNone": "No position yet.",
+  "locationLatitude": "Latitude",
+  "locationLongitude": "Longitude",
+  "locationAccuracy": "Accuracy",
+  "locationAccuracyValue": "± {meters} m",
+  "@locationAccuracyValue": {
+    "placeholders": {
+      "meters": {
+        "type": "String"
+      }
+    }
+  },
+  "locationAccuracyUnknown": "Accuracy unknown",
+  "locationCaptured": "Captured",
+  "locationSourceGnss": "GPS",
+  "locationSourceManual": "Entered manually",
+  "locationStale": "Old position — captured {age} ago",
+  "@locationStale": {
+    "placeholders": {
+      "age": {
+        "type": "String"
+      }
+    }
+  },
+  "locationLowAccuracy": "Low accuracy",
+  "locationManual": "Enter coordinates manually",
+  "locationManualInvalid": "Enter a latitude between -90 and 90 and a longitude between -180 and 180.",
+  "locationUseManual": "Use these coordinates",
+  "locationCopy": "Copy coordinates",
+  "locationSharePublic": "Broadcast to nearby",
+  "locationShareContact": "Send to a contact",
+  "locationShareNote": "Note (optional)",
+  "locationShared": "Location queued for sending.",
+  "locationNotContinuous": "Your location is sent only when you press share. It is never broadcast continuously.",
+  "locationFailService": "Location is turned off on this phone.",
+  "locationFailPermission": "Location permission was not granted.",
+  "locationFailTimeout": "No GPS fix within the time limit. Try again under open sky.",
+  "locationFailUnavailable": "The position could not be determined.",
+  "locationNoMap": "Map tiles are not included. Coordinates are shown as numbers and on a simple grid.",
+  "locationDistance": "{distance} from your last position, bearing {bearing}°",
+  "@locationDistance": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "bearing": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyTitle": "Safety status",
+  "safetyChoose": "Your status",
+  "safetySafe": "I am safe",
+  "safetyNeedHelp": "I need assistance",
+  "safetyInjured": "I am injured",
+  "safetyShelter": "I am at a shelter",
+  "safetyFamily": "I am looking for family",
+  "safetyNote": "Note (optional)",
+  "safetyExpiry": "Valid for",
+  "safetyHours": "{count, plural, =1{1 hour} other{{count} hours}}",
+  "@safetyHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "safetyIncludeLocation": "Include my location",
+  "safetyPublicNotice": "A safety status is public: everyone the message reaches can read your name, status and note.",
+  "safetyBroadcast": "Broadcast status",
+  "safetySent": "Status queued for sending.",
+  "safetyFeed": "Received statuses",
+  "safetyFeedEmpty": "No safety statuses received.",
+  "safetyMine": "Your current status",
+  "networkTitle": "Network",
+  "networkTransport": "Transport",
+  "networkAdvertising": "Advertising",
+  "networkDiscovering": "Scanning",
+  "networkYes": "Yes",
+  "networkNo": "No",
+  "networkDirectPeers": "Directly connected",
+  "networkDiscovered": "Recently discovered",
+  "networkRemotePeers": "Known remote peers",
+  "networkLastSync": "Last synchronisation",
+  "networkNever": "Never",
+  "networkQueued": "Queued",
+  "networkForwarded": "Forwarded",
+  "networkDelivered": "Delivered",
+  "networkExpired": "Expired",
+  "networkRelayStore": "Relay store",
+  "networkRelayStoreValue": "{count} messages, {size}",
+  "@networkRelayStoreValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "networkActiveEmergencies": "Active emergencies",
+  "networkTopology": "Topology",
+  "networkTopologyNote": "Solid lines are links this phone has right now. Dashed lines are inferred from announcements relayed by a peer and may be out of date. Positions in this diagram are not physical locations.",
+  "networkLegendDirect": "Direct link (observed)",
+  "networkLegendInferred": "Reported by a peer (inferred)",
+  "networkLegendThis": "This phone",
+  "networkHops": "{count, plural, =1{about 1 relay away} other{about {count} relays away}}",
+  "@networkHops": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "networkHopsUnknown": "Distance unknown",
+  "networkSignal": "Signal strength",
+  "networkSignalUnavailable": "Not provided by this transport",
+  "networkScanNow": "Scan now",
+  "networkPeersTitle": "Nearby peers",
+  "networkPeersEmpty": "No peers yet.",
+  "networkPeersEmptyHint": "Start mesh and keep another phone with DisasterMesh within a few metres.",
+  "networkNoTopology": "No peers to show.",
+  "peerConnected": "Connected",
+  "peerHandshaking": "Authenticating…",
+  "peerSeen": "Last seen {time}",
+  "@peerSeen": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "peerVia": "via {name}",
+  "@peerVia": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "peerProtocol": "Protocol v{version}",
+  "@peerProtocol": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "peerMessage": "Message",
+  "peerAdvertised": "Advertised name (not authenticated)",
+  "contactsTitle": "Contacts",
+  "contactsEmpty": "No contacts yet.",
+  "contactsEmptyHint": "Scan someone's code in person to add them as a verified contact.",
+  "contactsScan": "Scan a contact code",
+  "contactsMyCode": "My contact code",
+  "contactsMyCodeHint": "Let the other person scan this code from your screen. Verification only counts when you are sure whose phone you are scanning.",
+  "contactsPaste": "Paste a contact code",
+  "contactsPasteHint": "dmesh:1:…",
+  "contactsInvalidCode": "This is not a valid DisasterMesh contact code.",
+  "contactsOwnCode": "This is your own code.",
+  "contactsScanned": "Code read",
+  "contactsConfirmVerified": "I scanned this directly from their phone",
+  "contactsAddVerified": "Add as verified",
+  "contactsAddUnverified": "Add as unverified",
+  "contactsAdded": "Contact saved.",
+  "contactsCompareFingerprint": "You can also verify by comparing this fingerprint with the one shown on their phone.",
+  "contactsMarkVerified": "Fingerprints match — mark verified",
+  "contactsBlock": "Block",
+  "contactsUnblock": "Unblock",
+  "contactsMute": "Mute",
+  "contactsUnmute": "Unmute",
+  "contactsBlockedLabel": "Blocked",
+  "contactsMutedLabel": "Muted",
+  "contactsRemove": "Remove contact",
+  "contactsBlockHelp": "Messages from a blocked identity are dropped and not relayed by this phone, and it cannot connect directly.",
+  "contactsCameraDenied": "Camera permission is needed to scan. You can paste the code as text instead.",
+  "contactsSaveFromPeer": "Save as contact (unverified)",
+  "settingsTitle": "Settings",
+  "settingsProfile": "Profile",
+  "settingsDisplayName": "Display name",
+  "settingsAppearance": "Appearance",
+  "settingsTheme": "Theme",
+  "settingsThemeDark": "Dark",
+  "settingsThemeLight": "Light",
+  "settingsThemeSystem": "Follow system",
+  "settingsMesh": "Mesh",
+  "settingsRelay": "Relay messages for others",
+  "settingsRelayHelp": "Store and forward other people's messages. Turning this off saves storage and battery but weakens the network.",
+  "settingsMaxHops": "Maximum relays for your messages",
+  "settingsRelayLimit": "Relay storage limit",
+  "settingsRelayLimitValue": "{count} messages",
+  "@settingsRelayLimitValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsMessageLifetime": "Private message lifetime",
+  "settingsReadReceipts": "Send read receipts",
+  "settingsReadReceiptsHelp": "Tells the sender when you opened their message. The receipt itself is visible to relays.",
+  "settingsPrivacy": "Privacy and data",
+  "settingsContacts": "Contacts",
+  "settingsPermissions": "Permissions",
+  "settingsDiagnostics": "Diagnostics",
+  "settingsAbout": "About and limitations",
+  "settingsClearHistory": "Delete all conversations",
+  "settingsClearHistoryConfirm": "Delete all conversations stored on this phone?",
+  "settingsCleared": "Conversations deleted.",
+  "diagnosticsTitle": "Diagnostics",
+  "diagnosticsNoContent": "Diagnostics never include message content.",
+  "diagnosticsCounters": "Since mesh was started",
+  "diagnosticsFramesIn": "Frames received",
+  "diagnosticsFramesOut": "Frames sent",
+  "diagnosticsBytesIn": "Bytes received",
+  "diagnosticsBytesOut": "Bytes sent",
+  "diagnosticsAccepted": "Messages accepted",
+  "diagnosticsDuplicates": "Duplicates rejected",
+  "diagnosticsRejected": "Rejected",
+  "diagnosticsEvents": "Network events",
+  "diagnosticsNoEvents": "No events recorded.",
+  "diagnosticsDevice": "Device",
+  "diagnosticsAndroid": "Android API level",
+  "diagnosticsLastError": "Last transport error",
+  "diagnosticsNone": "None",
+  "diagnosticsCopy": "Copy report",
+  "diagnosticsDatabase": "Local database",
+  "diagnosticsInventory": "Known message ids",
+  "aboutTitle": "About and limitations",
+  "aboutVersion": "Version {version} · protocol DMP v{protocol}",
+  "@aboutVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "protocol": {
+        "type": "int"
+      }
+    }
+  },
+  "aboutWhat": "DisasterMesh is open-source, experimental software for passing messages between nearby phones when ordinary networks are unavailable.",
+  "aboutLimitsTitle": "Limitations",
+  "aboutLimit1": "It is not a rescue service and does not contact official emergency services.",
+  "aboutLimit2": "Delivery is never guaranteed. A message only moves when phones running the app come within radio range of each other.",
+  "aboutLimit3": "Range between two phones is short and depends on walls, weather and the phones themselves.",
+  "aboutLimit4": "Android and some phone makers may stop the app in the background.",
+  "aboutLimit5": "The current transport requires Google Play services.",
+  "aboutLimit6": "Communication between physical devices has not yet been verified by the project's acceptance tests.",
+  "aboutSecurityTitle": "Security",
+  "aboutSecurity1": "Private messages are end-to-end encrypted. Relays can see sender, recipient, size and time, but not content.",
+  "aboutSecurity2": "Broadcasts, SOS alerts and safety statuses are signed but public.",
+  "aboutSecurity3": "There is no anonymity and no forward secrecy. The software has not had an independent security audit.",
+  "aboutSecurity4": "Anyone can create an identity, so an SOS can be fake. Treat unverified senders with care.",
+  "aboutSecurity5": "Messages on this phone are stored unencrypted in the app's private storage.",
+  "aboutLicense": "License: Apache 2.0",
+  "notificationTitle": "DisasterMesh is active",
+  "notificationText": "{count, plural, =0{No peers connected} =1{1 peer connected} other{{count} peers connected}}",
+  "@notificationText": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationStop": "Stop",
+  "timeJustNow": "just now",
+  "timeMinutes": "{count} min",
+  "@timeMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeHours": "{count} h",
+  "@timeHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeDays": "{count} d",
+  "@timeDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeAgo": "{duration} ago",
+  "@timeAgo": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "errorGeneric": "Something went wrong. Nothing was sent."
+}

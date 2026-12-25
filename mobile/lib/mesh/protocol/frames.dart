@@ -97,17 +97,13 @@ class AuthFrame extends Frame {
 
   @override
   Uint8List encode() => concatBytes([
-        [FrameType.auth.code],
-        signature,
-      ]);
+    [FrameType.auth.code],
+    signature,
+  ]);
 }
 
 class EnvelopeFrame extends Frame {
-  const EnvelopeFrame({
-    required this.hopCount,
-    required this.ageSeconds,
-    required this.envelope,
-  });
+  const EnvelopeFrame({required this.hopCount, required this.ageSeconds, required this.envelope});
 
   final int hopCount;
   final int ageSeconds;
@@ -145,23 +141,20 @@ Uint8List authTranscript({
   required List<int> verifierEdPublic,
   required List<int> signerNonce,
   required List<int> verifierNonce,
-}) =>
-    concatBytes([
-      asciiBytes(labelAuth),
-      signerEdPublic,
-      verifierEdPublic,
-      signerNonce,
-      verifierNonce,
-    ]);
+}) => concatBytes([
+  asciiBytes(labelAuth),
+  signerEdPublic,
+  verifierEdPublic,
+  signerNonce,
+  verifierNonce,
+]);
 
 Uint8List sessionTagFor(CryptoSuite crypto, List<int> nonceA, List<int> nonceB) {
   final aFirst = compareBytes(nonceA, nonceB) <= 0;
   return Uint8List.sublistView(
-    crypto.sha256(concatBytes([
-      asciiBytes(labelSession),
-      aFirst ? nonceA : nonceB,
-      aFirst ? nonceB : nonceA,
-    ])),
+    crypto.sha256(
+      concatBytes([asciiBytes(labelSession), aFirst ? nonceA : nonceB, aFirst ? nonceB : nonceA]),
+    ),
     0,
     8,
   );

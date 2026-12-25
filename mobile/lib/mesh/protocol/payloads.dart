@@ -106,10 +106,11 @@ class PublicBroadcastPayload {
   final String senderName;
   final String text;
 
-  Uint8List encode() => (ByteWriter()
-        ..str(_clamp(senderName, 64))
-        ..str(_clamp(text, 1000)))
-      .take();
+  Uint8List encode() =>
+      (ByteWriter()
+            ..str(_clamp(senderName, 64))
+            ..str(_clamp(text, 1000)))
+          .take();
 
   static PublicBroadcastPayload decode(Uint8List data) {
     final r = ByteReader(data);
@@ -220,10 +221,11 @@ class SosCancelPayload {
   final Uint8List emergencyId;
   final String reason;
 
-  Uint8List encode() => (ByteWriter()
-        ..bytes(emergencyId)
-        ..str(_clamp(reason, 200)))
-      .take();
+  Uint8List encode() =>
+      (ByteWriter()
+            ..bytes(emergencyId)
+            ..str(_clamp(reason, 200)))
+          .take();
 
   static SosCancelPayload decode(Uint8List data) {
     final r = ByteReader(data);
@@ -342,12 +344,7 @@ class SafetyStatusPayload {
     final name = r.str(maxBytes: 64);
     final note = r.str(maxBytes: 200);
     r.end();
-    return SafetyStatusPayload(
-      status: status,
-      location: location,
-      senderName: name,
-      note: note,
-    );
+    return SafetyStatusPayload(status: status, location: location, senderName: name, note: note);
   }
 }
 

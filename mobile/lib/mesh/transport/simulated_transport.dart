@@ -84,13 +84,13 @@ class SimulatedTransport implements MeshTransport {
 
   @override
   TransportCapabilities get capabilities => const TransportCapabilities(
-        name: 'Simulated (in-memory)',
-        maxPayloadBytes: 32768,
-        providesSignalStrength: false,
-        providesDistance: false,
-        encryptsLink: false,
-        isSimulated: true,
-      );
+    name: 'Simulated (in-memory)',
+    maxPayloadBytes: 32768,
+    providesSignalStrength: false,
+    providesDistance: false,
+    encryptsLink: false,
+    isSimulated: true,
+  );
 
   @override
   Stream<DiscoveryEvent> get discoveryEvents => _discovery.stream;
@@ -111,7 +111,8 @@ class SimulatedTransport implements MeshTransport {
   }
 
   @override
-  Future<void> startAdvertising(String localName) async => _set(_status.copyWith(advertising: true));
+  Future<void> startAdvertising(String localName) async =>
+      _set(_status.copyWith(advertising: true));
   @override
   Future<void> stopAdvertising() async => _set(_status.copyWith(advertising: false));
   @override

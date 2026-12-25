@@ -6,8 +6,8 @@ import '../protocol/constants.dart';
 /// Token bucket for frames accepted on one link.
 class TokenBucket {
   TokenBucket({required this.capacity, required this.refillPerSecond, required int nowMs})
-      : _tokens = capacity.toDouble(),
-        _last = nowMs;
+    : _tokens = capacity.toDouble(),
+      _last = nowMs;
 
   final int capacity;
   final int refillPerSecond;
@@ -40,23 +40,23 @@ class AuthorRateLimiter {
   final Map<String, Queue<int>> _windows = {};
 
   static _AuthorClass _classOf(MessageType type) => switch (type) {
-        MessageType.sosAlert => _AuthorClass.sosAlert,
-        MessageType.sosUpdate || MessageType.sosCancel => _AuthorClass.sosOther,
-        MessageType.deliveryAck || MessageType.readAck => _AuthorClass.ack,
-        MessageType.peerAnnouncement => _AuthorClass.announcement,
-        _ => _AuthorClass.other,
-      };
+    MessageType.sosAlert => _AuthorClass.sosAlert,
+    MessageType.sosUpdate || MessageType.sosCancel => _AuthorClass.sosOther,
+    MessageType.deliveryAck || MessageType.readAck => _AuthorClass.ack,
+    MessageType.peerAnnouncement => _AuthorClass.announcement,
+    _ => _AuthorClass.other,
+  };
 
   (int limit, int windowMs) _limit(_AuthorClass c) => switch (c) {
-        _AuthorClass.sosAlert => (_config.maxSosAlertsPerAuthor, _config.authorWindow.inMilliseconds),
-        _AuthorClass.sosOther => (_config.maxSosUpdatesPerAuthor, _config.authorWindow.inMilliseconds),
-        _AuthorClass.ack => (_config.maxAcksPerAuthor, _config.authorWindow.inMilliseconds),
-        _AuthorClass.announcement => (
-            _config.maxAnnouncementsPerAuthor,
-            _config.announcementWindow.inMilliseconds,
-          ),
-        _AuthorClass.other => (_config.maxPerAuthor, _config.authorWindow.inMilliseconds),
-      };
+    _AuthorClass.sosAlert => (_config.maxSosAlertsPerAuthor, _config.authorWindow.inMilliseconds),
+    _AuthorClass.sosOther => (_config.maxSosUpdatesPerAuthor, _config.authorWindow.inMilliseconds),
+    _AuthorClass.ack => (_config.maxAcksPerAuthor, _config.authorWindow.inMilliseconds),
+    _AuthorClass.announcement => (
+      _config.maxAnnouncementsPerAuthor,
+      _config.announcementWindow.inMilliseconds,
+    ),
+    _AuthorClass.other => (_config.maxPerAuthor, _config.authorWindow.inMilliseconds),
+  };
 
   /// True when the author may add one more message of this type now.
   bool wouldAllow(String authorId, MessageType type, int nowMs) {
