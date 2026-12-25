@@ -1,0 +1,45 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include message content, private keys or other people's
+        personal data. For security problems use the process in SECURITY.md
+        instead of a public issue.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Mobile app, Simulator, Protocol specification, Documentation]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. ...\n2. ..."
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version or commit
+  - type: textarea
+    id: devices
+    attributes:
+      label: Devices
+      description: Model and Android version of every phone involved. For the simulator, browser and seed.
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: Settings → Diagnostics → Copy report. It contains no message content.
+      render: text

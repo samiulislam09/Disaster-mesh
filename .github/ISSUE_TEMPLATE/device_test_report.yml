@@ -1,0 +1,37 @@
+name: Device test report
+description: Result of running the physical-device acceptance tests
+labels: [device-test]
+body:
+  - type: markdown
+    attributes:
+      value: Follow docs/testing.md. Reports of failures are as valuable as passes.
+  - type: input
+    id: build
+    attributes:
+      label: Build (version or commit)
+    validations:
+      required: true
+  - type: textarea
+    id: devices
+    attributes:
+      label: Devices
+      description: Model, Android version and Google Play services version of phones A, B and C.
+    validations:
+      required: true
+  - type: checkboxes
+    id: passed
+    attributes:
+      label: Tests that passed
+      options:
+        - label: A — direct communication
+        - label: B — multi-hop communication
+        - label: C — store-and-forward
+        - label: D — emergency broadcast
+        - label: E — recovery
+  - type: textarea
+    id: notes
+    attributes:
+      label: Observations
+      description: Which step failed, distances, how A and C were kept out of range, timings, anything unexpected.
+    validations:
+      required: true

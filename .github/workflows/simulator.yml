@@ -1,0 +1,59 @@
+name: Simulator
+
+on:
+  push:
+    branches: [main]
+    paths: ["simulator/**", "protocol/**", ".github/workflows/simulator.yml"]
+  pull_request:
+    paths: ["simulator/**", "protocol/**", ".github/workflows/simulator.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: simulator-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint, test, build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: simulator
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: simulator/package-lock.json
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Formatting
+        run: npm run format:check
+      - name: Type check
+        run: npm run typecheck
+      - name: Shared vectors are reproducible
+        run: |
+          npm run vectors
+          git diff --exit-code -- ../protocol/test-vectors/dmp-v1-vectors.json ../protocol/schemas
+      - name: Unit and conformance tests
+        run: npm test
+      - name: Production build
+        run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: simulator-dist
+          path: simulator/dist
+          retention-days: 14
+
+  docker:
+    name: Docker image builds
+    runs-on: ubuntu-latest
+    needs: check
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t disastermesh-simulator simulator
