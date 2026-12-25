@@ -108,19 +108,23 @@ void main() {
       mesh.link('B', 'C');
       await mesh.settle();
       const secret = 'the code is 4-7-1-9';
-      final id = await mesh['A'].engine.sendDirectMessage(mesh['C'].id, secret);
-      await Future<void>.delayed(const Duration(milliseconds: 60));
-      final held = await mesh['B'].store.inventory(id);
+      // Capture what B actually transmits towards C.
+      Uint8List? onWire;
+      mesh.tap = (from, to, payload) {
+        if (from != 'B' || payload[0] != FrameType.envelope.code) return;
+        final frame = Frame.decode(payload) as EnvelopeFrame;
+        if (Envelope.decode(mesh.crypto, frame.envelope).type == MessageType.directMessage) {
+          onWire = frame.envelope;
+        }
+      };
+      await mesh['A'].engine.sendDirectMessage(mesh['C'].id, secret);
       await mesh.settle();
       expect((await mesh['C'].messages()).single.body, secret);
 
-      final raw = held?.envelope ?? (await mesh['A'].store.inventory(id))!.envelope;
-      // The A-side copy is identical to what B relayed.
-      final onWire = raw ?? Uint8List(0);
-      expect(onWire, isNotEmpty);
-      expect(String.fromCharCodes(onWire).contains(secret), isFalse);
+      expect(onWire, isNotNull);
+      expect(String.fromCharCodes(onWire!).contains(secret), isFalse);
       // B has no key that opens it.
-      final env = Envelope.decode(mesh.crypto, Uint8List.fromList(onWire));
+      final env = Envelope.decode(mesh.crypto, onWire!);
       final opened = await SealedBox(mesh.crypto).open(
         payload: env.payload,
         recipientXSeed: mesh['B'].identity.xSeed,

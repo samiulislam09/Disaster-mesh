@@ -443,11 +443,12 @@ class MeshStore {
   // --------------------------------------------------------------------- chat
 
   Future<void> insertChatMessage(ChatMessagesCompanion message, {required bool countUnread}) async {
-    final inserted = await db.into(db.chatMessages).insert(message, mode: InsertMode.insertOrIgnore);
-    if (inserted == 0) return;
+    if (await chatMessage(message.id.value) != null) return;
+    await db.into(db.chatMessages).insert(message);
     final conversationId = message.conversationId.value;
     final at = message.createdAt.value;
-    final preview = message.kind.value == ChatKind.location ? '📍' : _preview(message.body.value);
+    final isLocation = message.kind.present && message.kind.value == ChatKind.location;
+    final preview = isLocation ? '📍' : _preview(message.body.value);
     final existing = await (db.select(db.conversations)..where((t) => t.id.equals(conversationId)))
         .getSingleOrNull();
     if (existing == null) {

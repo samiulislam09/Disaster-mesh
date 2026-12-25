@@ -53,9 +53,15 @@ class TestMesh {
   int now = 1750000000000;
   int _activity = 0;
 
+  /// Observes every payload handed to the medium.
+  void Function(String from, String to, Uint8List payload)? tap;
+
   TestMesh() {
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
-    medium.onPayload = (_, _, _) => _activity++;
+    medium.onPayload = (from, to, payload) {
+      _activity++;
+      tap?.call(from, to, payload);
+    };
   }
 
   static Uint8List seed(String label, int salt) {

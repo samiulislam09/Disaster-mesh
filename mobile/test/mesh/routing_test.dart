@@ -82,7 +82,7 @@ void main() {
     await mesh.settle();
 
     var envelopeFrames = 0;
-    mesh.medium.onPayload = (from, to, payload) {
+    mesh.tap = (from, to, payload) {
       if (payload.isNotEmpty && payload[0] == FrameType.envelope.code) {
         final frame = Frame.decode(payload) as EnvelopeFrame;
         final env = Envelope.decode(mesh.crypto, frame.envelope);
@@ -90,7 +90,7 @@ void main() {
       }
     };
     await mesh['N0'].engine.sendPublicBroadcast('water at the school');
-    await Future<void>.delayed(const Duration(milliseconds: 600));
+    await mesh.settle();
 
     for (final n in names.skip(1)) {
       final got = await mesh[n].messages('public');
@@ -267,7 +267,7 @@ void main() {
     final sos = await mesh['A'].engine.sendSos(category: SosCategory.medical, description: 'help');
 
     final order = <String>[];
-    mesh.medium.onPayload = (from, to, payload) {
+    mesh.tap = (from, to, payload) {
       if (from == 'A' && payload[0] == FrameType.envelope.code) {
         final frame = Frame.decode(payload) as EnvelopeFrame;
         final env = Envelope.decode(mesh.crypto, frame.envelope);
@@ -275,7 +275,7 @@ void main() {
       }
     };
     mesh.link('A', 'B');
-    await Future<void>.delayed(const Duration(milliseconds: 800));
+    await mesh.settle();
 
     expect(order.first, 'SOS', reason: 'created last, sent first');
     expect(order.where((o) => o == 'other').length, greaterThanOrEqualTo(12));
@@ -315,7 +315,7 @@ void main() {
       await mesh['A'].engine.sendPublicBroadcast('item $i');
     }
     var transferred = 0;
-    mesh.medium.onPayload = (from, to, payload) {
+    mesh.tap = (from, to, payload) {
       if (from == 'A' && payload[0] == FrameType.envelope.code) {
         final frame = Frame.decode(payload) as EnvelopeFrame;
         if (!Envelope.decode(mesh.crypto, frame.envelope).type.isLinkScoped) {
@@ -325,14 +325,14 @@ void main() {
       }
     };
     mesh.link('A', 'B');
-    await Future<void>.delayed(const Duration(milliseconds: 700));
+    await mesh.settle();
     final partial = (await mesh['B'].messages('public')).length;
     expect(partial, lessThan(30));
     expect(partial, greaterThan(0));
 
-    mesh.medium.onPayload = null;
+    mesh.tap = null;
     mesh.link('A', 'B');
-    await Future<void>.delayed(const Duration(milliseconds: 1200));
+    await mesh.settle();
     final all = await mesh['B'].messages('public');
     expect(all, hasLength(30));
     expect(all.map((m) => m.id).toSet(), hasLength(30));
