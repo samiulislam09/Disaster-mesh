@@ -788,8 +788,8 @@
         "directMessagesExpired": 0,
         "directMessagesFailed": 0,
         "deliveryRatio": 0.925,
-        "averageLatencyMs": 4217.351351351352,
-        "maxLatencyMs": 7040,
+        "averageLatencyMs": 4215.135135135135,
+        "maxLatencyMs": 6682,
         "hopCountDistribution": [
           0,
           0,
@@ -799,8 +799,8 @@
           4,
           2,
           5,
-          5,
-          4,
+          6,
+          3,
           0,
           1,
           2,
@@ -816,41 +816,41 @@
           59,
           75,
           87,
-          105,
-          122,
-          142,
-          131,
-          117,
-          116,
+          107,
+          124,
+          141,
+          132,
+          119,
+          118,
           89,
-          80,
+          75,
           59,
-          55,
+          52,
           55
         ],
         "broadcastReceptions": 1386,
-        "duplicatesRejected": 33779,
+        "duplicatesRejected": 34338,
         "rejectedByReason": {
-          "DUPLICATE": 33779
+          "DUPLICATE": 34338
         },
         "expiredDrops": 0,
-        "forwardingOperations": 69685,
+        "forwardingOperations": 70247,
         "evictions": 0,
         "notStored": 0,
-        "ackPurges": 15148,
-        "framesSent": 271573,
-        "framesLost": 5534,
-        "bytesSent": 49104603,
+        "ackPurges": 14712,
+        "framesSent": 271969,
+        "framesLost": 5544,
+        "bytesSent": 49200811,
         "bytesHandshake": 803123,
-        "bytesSync": 34197922,
-        "bytesEnvelopes": 14103558,
+        "bytesSync": 34189871,
+        "bytesEnvelopes": 14207817,
         "handshakesCompleted": 1579,
         "handshakesFailed": 0,
-        "retries": 5534,
+        "retries": 5544,
         "signaturesCreated": 3738,
         "signaturesVerified": 0,
-        "verificationCacheHits": 42222,
-        "placeholderSignatures": 191977
+        "verificationCacheHits": 42225,
+        "placeholderSignatures": 191816
       },
       "directMessages": [
         {
@@ -878,7 +878,7 @@
           "state": "DELIVERED",
           "latencyMs": 4159,
           "deliveryHops": 8,
-          "nodesReached": 455
+          "nodesReached": 454
         },
         {
           "label": "dm-4",
@@ -912,16 +912,16 @@
           "from": "N484",
           "to": "N106",
           "state": "DELIVERED",
-          "latencyMs": 6395,
+          "latencyMs": 6421,
           "deliveryHops": 14,
-          "nodesReached": 437
+          "nodesReached": 436
         },
         {
           "label": "dm-8",
           "from": "N409",
           "to": "N40",
           "state": "DELIVERED",
-          "latencyMs": 6489,
+          "latencyMs": 6465,
           "deliveryHops": 14,
           "nodesReached": 494
         },
@@ -939,52 +939,52 @@
           "from": "N382",
           "to": "N221",
           "state": "DELIVERED",
-          "latencyMs": 5766,
+          "latencyMs": 5758,
           "deliveryHops": 13,
-          "nodesReached": 477
+          "nodesReached": 480
         },
         {
           "label": "dm-11",
           "from": "N104",
           "to": "O",
           "state": "DELIVERED",
-          "latencyMs": 4297,
+          "latencyMs": 4330,
           "deliveryHops": 9,
-          "nodesReached": 417
+          "nodesReached": 420
         },
         {
           "label": "dm-12",
           "from": "N495",
           "to": "N331",
           "state": "DELIVERED",
-          "latencyMs": 6102,
+          "latencyMs": 5884,
           "deliveryHops": 13,
-          "nodesReached": 367
+          "nodesReached": 368
         },
         {
           "label": "dm-13",
           "from": "N112",
           "to": "N309",
           "state": "DELIVERED",
-          "latencyMs": 3104,
+          "latencyMs": 3268,
           "deliveryHops": 7,
-          "nodesReached": 499
+          "nodesReached": 479
         },
         {
           "label": "dm-14",
           "from": "N391",
           "to": "N322",
           "state": "DELIVERED",
-          "latencyMs": 2406,
+          "latencyMs": 2405,
           "deliveryHops": 5,
-          "nodesReached": 489
+          "nodesReached": 487
         },
         {
           "label": "dm-15",
           "from": "N128",
           "to": "N478",
           "state": "DELIVERED",
-          "latencyMs": 6046,
+          "latencyMs": 5965,
           "deliveryHops": 13,
           "nodesReached": 411
         },
@@ -993,34 +993,34 @@
           "from": "N435",
           "to": "N343",
           "state": "DELIVERED",
-          "latencyMs": 3642,
+          "latencyMs": 3664,
           "deliveryHops": 7,
-          "nodesReached": 476
+          "nodesReached": 492
         },
         {
           "label": "dm-17",
           "from": "N298",
           "to": "N139",
           "state": "DELIVERED",
-          "latencyMs": 3995,
+          "latencyMs": 3972,
           "deliveryHops": 8,
-          "nodesReached": 344
+          "nodesReached": 330
         },
         {
           "label": "dm-18",
           "from": "N133",
           "to": "N48",
           "state": "DELIVERED",
-          "latencyMs": 6262,
+          "latencyMs": 6543,
           "deliveryHops": 14,
-          "nodesReached": 498
+          "nodesReached": 494
         },
         {
           "label": "dm-19",
           "from": "N434",
           "to": "N476",
           "state": "DELIVERED",
-          "latencyMs": 3588,
+          "latencyMs": 3556,
           "deliveryHops": 7,
           "nodesReached": 488
         },
@@ -1029,7 +1029,7 @@
           "from": "N194",
           "to": "U",
           "state": "DELIVERED",
-          "latencyMs": 3017,
+          "latencyMs": 3061,
           "deliveryHops": 6,
           "nodesReached": 454
         },
@@ -1047,16 +1047,16 @@
           "from": "N268",
           "to": "N330",
           "state": "DELIVERED",
-          "latencyMs": 5316,
+          "latencyMs": 5297,
           "deliveryHops": 12,
-          "nodesReached": 473
+          "nodesReached": 472
         },
         {
           "label": "dm-23",
           "from": "N244",
           "to": "P",
           "state": "DELIVERED",
-          "latencyMs": 3986,
+          "latencyMs": 3911,
           "deliveryHops": 8,
           "nodesReached": 454
         },
@@ -1065,53 +1065,53 @@
           "from": "N136",
           "to": "N129",
           "state": "DELIVERED",
-          "latencyMs": 3199,
+          "latencyMs": 3233,
           "deliveryHops": 6,
-          "nodesReached": 492
+          "nodesReached": 493
         },
         {
           "label": "dm-25",
           "from": "N165",
           "to": "N182",
           "state": "DELIVERED",
-          "latencyMs": 3428,
+          "latencyMs": 3473,
           "deliveryHops": 7,
-          "nodesReached": 473
+          "nodesReached": 497
         },
         {
           "label": "dm-26",
           "from": "N375",
           "to": "N292",
           "state": "DELIVERED",
-          "latencyMs": 7040,
+          "latencyMs": 6489,
           "deliveryHops": 16,
-          "nodesReached": 351
+          "nodesReached": 350
         },
         {
           "label": "dm-27",
           "from": "N432",
           "to": "N29",
           "state": "DELIVERED",
-          "latencyMs": 6903,
+          "latencyMs": 6682,
           "deliveryHops": 15,
-          "nodesReached": 469
+          "nodesReached": 470
         },
         {
           "label": "dm-28",
           "from": "N482",
           "to": "N236",
           "state": "DELIVERED",
-          "latencyMs": 4486,
+          "latencyMs": 4138,
           "deliveryHops": 9,
-          "nodesReached": 408
+          "nodesReached": 427
         },
         {
           "label": "dm-29",
           "from": "N236",
           "to": "N465",
           "state": "DELIVERED",
-          "latencyMs": 4420,
-          "deliveryHops": 9,
+          "latencyMs": 4019,
+          "deliveryHops": 8,
           "nodesReached": 499
         },
         {
@@ -1119,43 +1119,43 @@
           "from": "N232",
           "to": "N326",
           "state": "DELIVERED",
-          "latencyMs": 2365,
+          "latencyMs": 2604,
           "deliveryHops": 5,
-          "nodesReached": 497
+          "nodesReached": 498
         },
         {
           "label": "dm-31",
           "from": "N192",
           "to": "N436",
           "state": "DELIVERED",
-          "latencyMs": 4535,
+          "latencyMs": 4409,
           "deliveryHops": 9,
-          "nodesReached": 495
+          "nodesReached": 496
         },
         {
           "label": "dm-32",
           "from": "N460",
           "to": "N237",
           "state": "DELIVERED",
-          "latencyMs": 3665,
+          "latencyMs": 3708,
           "deliveryHops": 8,
-          "nodesReached": 463
+          "nodesReached": 444
         },
         {
           "label": "dm-33",
           "from": "N316",
           "to": "N286",
           "state": "DELIVERED",
-          "latencyMs": 2013,
+          "latencyMs": 2051,
           "deliveryHops": 4,
-          "nodesReached": 478
+          "nodesReached": 476
         },
         {
           "label": "dm-34",
           "from": "N410",
           "to": "N170",
           "state": "DELIVERED",
-          "latencyMs": 5555,
+          "latencyMs": 5454,
           "deliveryHops": 12,
           "nodesReached": 491
         },
@@ -1164,9 +1164,9 @@
           "from": "N394",
           "to": "N99",
           "state": "DELIVERED",
-          "latencyMs": 4953,
+          "latencyMs": 5550,
           "deliveryHops": 11,
-          "nodesReached": 448
+          "nodesReached": 450
         },
         {
           "label": "dm-36",
@@ -1175,23 +1175,23 @@
           "state": "FORWARDED",
           "latencyMs": null,
           "deliveryHops": null,
-          "nodesReached": 466
+          "nodesReached": 464
         },
         {
           "label": "dm-37",
           "from": "N212",
           "to": "N241",
           "state": "DELIVERED",
-          "latencyMs": 1596,
+          "latencyMs": 1674,
           "deliveryHops": 3,
-          "nodesReached": 499
+          "nodesReached": 493
         },
         {
           "label": "dm-38",
           "from": "N202",
           "to": "N51",
           "state": "DELIVERED",
-          "latencyMs": 2513,
+          "latencyMs": 2585,
           "deliveryHops": 5,
           "nodesReached": 398
         },
@@ -1200,18 +1200,18 @@
           "from": "N391",
           "to": "N236",
           "state": "DELIVERED",
-          "latencyMs": 3377,
+          "latencyMs": 3655,
           "deliveryHops": 7,
-          "nodesReached": 489
+          "nodesReached": 488
         },
         {
           "label": "dm-40",
           "from": "R",
           "to": "N368",
           "state": "DELIVERED",
-          "latencyMs": 5572,
+          "latencyMs": 5725,
           "deliveryHops": 13,
-          "nodesReached": 423
+          "nodesReached": 425
         }
       ],
       "broadcasts": [
@@ -1237,7 +1237,7 @@
           "ofNodes": 499
         }
       ],
-      "logEntries": 197996
+      "logEntries": 197075
     }
   ]
 }

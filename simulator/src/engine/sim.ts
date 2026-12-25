@@ -1373,7 +1373,9 @@ export class Simulation {
       order: this.storeSeq++,
     };
     const keep = this.processContent(node, stored, result.payload, result.senderIdHex, result.recipientIdHex);
-    if (keep && this.storeInsert(node, stored)) this.scheduleSyncAll(node);
+    // A message whose hop budget is spent cannot be forwarded, so its body is
+    // not kept (spec §9); the id stays in the inventory.
+    if (keep && this.forwardable(stored) && this.storeInsert(node, stored)) this.scheduleSyncAll(node);
     this.version++;
   }
 

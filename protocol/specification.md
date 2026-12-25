@@ -440,6 +440,10 @@ remains. If the incoming message has lower priority than everything that
 could be evicted, the incoming message is not stored (its id is still
 recorded).
 
+A node keeps the body of a message only while it could still forward it:
+a message received with `hopCount = maxHops`, or addressed to the node
+itself, is processed and recorded by id but not placed in the relay store.
+
 Outbound transfer is ordered by priority (EMERGENCY first), then age.
 
 ## 10. Delivery states (author's view of a DIRECT_MESSAGE)
