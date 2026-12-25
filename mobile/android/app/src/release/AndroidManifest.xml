@@ -1,0 +1,12 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- Release builds must not be able to open internet connections.
+         A transitive dependency of the QR scanner (Google's ML Kit telemetry
+         transport, com.google.android.datatransport) declares INTERNET in
+         its own manifest; this removes it from the merged result, so that
+         library cannot send anything. Debug and profile builds keep the
+         permission because Flutter tooling needs it. -->
+    <uses-permission
+        android:name="android.permission.INTERNET"
+        tools:node="remove" />
+</manifest>
