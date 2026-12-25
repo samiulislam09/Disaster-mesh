@@ -101,6 +101,10 @@ class _Effects {
 
   /// DIRECT_MESSAGE or private LOCATION_SHARE accepted for this device.
   bool acknowledge = false;
+
+  /// Addressed to this device but could not be opened. The id is recorded
+  /// so it is not requested again; nothing is shown or acknowledged.
+  bool undecryptable = false;
 }
 
 /// The transport-independent mesh node: link handshakes, synchronisation,
@@ -717,7 +721,11 @@ class MeshEngine {
         now: now,
         fromPeer: peerId,
       );
-      _stats.accepted++;
+      if (effects.undecryptable) {
+        _count(Reject.malformed);
+      } else {
+        _stats.accepted++;
+      }
       if (effects.acknowledge) {
         await _acknowledge(env, MessageType.deliveryAck, [env.messageId]);
       }
@@ -855,6 +863,10 @@ class MeshEngine {
 
     switch (env.type) {
       case MessageType.directMessage:
+        // The only check a relay can make on a sealed payload.
+        if (env.payload.length < SealedBox.overhead) {
+          throw const DmpReject(Reject.malformed, 'sealed payload too short');
+        }
         if (!forMe) break;
         final clear = await _sealed.open(
           payload: env.payload,
@@ -863,7 +875,9 @@ class MeshEngine {
           header: env.header,
         );
         if (clear == null) {
-          effects.persist = () => store.logEvent('undecryptable_message', now, peerId: senderId);
+          effects
+            ..undecryptable = true
+            ..persist = () => store.logEvent('undecryptable_message', now, peerId: senderId);
           break;
         }
         final body = TextBody.decode(clear);
@@ -894,6 +908,8 @@ class MeshEngine {
             ),
             countUnread: !muted,
           );
+        } else if (env.payload.length < SealedBox.overhead) {
+          throw const DmpReject(Reject.malformed, 'sealed payload too short');
         } else if (forMe) {
           final clear = await _sealed.open(
             payload: env.payload,
@@ -902,7 +918,9 @@ class MeshEngine {
             header: env.header,
           );
           if (clear == null) {
-            effects.persist = () => store.logEvent('undecryptable_message', now, peerId: senderId);
+            effects
+            ..undecryptable = true
+            ..persist = () => store.logEvent('undecryptable_message', now, peerId: senderId);
             break;
           }
           final p = PrivateLocationBody.decode(clear);
@@ -994,7 +1012,7 @@ class MeshEngine {
           throw const DmpReject(Reject.malformed, 'card key mismatch');
         }
         if (!await card.verify(crypto)) {
-          throw const DmpReject(Reject.invalidSignature, 'card');
+          throw const DmpReject(Reject.malformed, 'card signature');
         }
         effects.persist = () => store.upsertAnnouncedPeer(
           deviceId: senderId,

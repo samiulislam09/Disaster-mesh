@@ -46,7 +46,11 @@ sealed class Frame {
       case FrameType.envelope:
         final hop = r.u8();
         final age = r.u32();
-        return EnvelopeFrame(hopCount: hop, ageSeconds: age, envelope: r.rest());
+        final envelope = r.rest();
+        if (envelope.length < envelopeFixedLength + signatureLength) {
+          throw const DmpReject(Reject.malformed, 'envelope frame too short');
+        }
+        return EnvelopeFrame(hopCount: hop, ageSeconds: age, envelope: envelope);
       case FrameType.error:
         final code = r.u8();
         r.end();

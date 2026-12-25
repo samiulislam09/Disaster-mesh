@@ -77,11 +77,13 @@ class TestMesh {
     int clockOffsetMs = 0,
     bool start = true,
     AppDatabase? database,
+    Uint8List? edSeed,
+    Uint8List? xSeed,
   }) async {
     final identity = await LocalIdentity.fromSeeds(
       crypto,
-      edSeed: seed(name, 1),
-      xSeed: seed(name, 2),
+      edSeed: edSeed ?? seed(name, 1),
+      xSeed: xSeed ?? seed(name, 2),
     );
     final db = database ?? AppDatabase(NativeDatabase.memory());
     final transport = medium.join(name);

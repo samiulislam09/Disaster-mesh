@@ -92,8 +92,10 @@ class ByteReader {
     _need(8);
     final v = _view.getUint64(_pos);
     _pos += 8;
-    if (v < 0) {
-      // Values above 2^63 do not fit a Dart int and are never legitimate.
+    // Above 2^53-1 a value cannot be represented exactly by every
+    // implementation (JavaScript numbers), and is never a legitimate
+    // timestamp. Negative means the top bit was set.
+    if (v < 0 || v > 0x1FFFFFFFFFFFFF) {
       throw const DmpReject(Reject.malformed, 'u64 out of range');
     }
     return v;

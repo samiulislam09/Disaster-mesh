@@ -363,6 +363,26 @@ Signature verification is last among the cheap-to-evaluate checks on purpose:
 it is the most expensive, and duplicates are the common case. A message that
 fails check 11 or 12 is **not** added to the inventory.
 
+Clarifications:
+
+* Check 1: an envelope shorter than its fixed part plus signature is
+  MALFORMED; a declared `payloadLength` above 4096 is OVERSIZED and is
+  decided before length consistency; any other length mismatch is MALFORMED.
+* Check 10 is evaluated before the signature, but an author's allowance is
+  consumed only after checks 11 and 12 passed. Forged traffic therefore
+  cannot exhaust another author's allowance.
+* Check 12 includes: an identity card in a PEER_ANNOUNCEMENT whose key
+  differs from `senderKey` or whose card signature is invalid; a sealed
+  payload shorter than 72 bytes (the only check a relay can make on it); and,
+  at the addressed recipient, a sealed payload that does not open.
+* Exception to "not added to the inventory": a recipient MAY record the id
+  of an addressed sealed message it could not open, so that it is not
+  requested again from every neighbour. Such a message is never shown,
+  acknowledged or relayed by that node.
+* SYNC_REQUEST and SYNC_RESPONSE are not recorded in the inventory and are
+  exempt from per-author limits; they are bounded by the link token bucket.
+* `u64` values above 2^53 − 1 are MALFORMED.
+
 ### 8.1 Outcomes
 
 Rejected envelopes are dropped silently except that MALFORMED counts toward
