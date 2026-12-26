@@ -5,6 +5,16 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+* Android 13+: discovery was refused by Play services because
+  `neverForLocation` was not declared.
+* Bluetooth being turned on after the mesh started without it could go
+  unnoticed (not yet verified on a phone).
+* A refused scan was shown as a battery-saving pause.
+* Selected icons were almost invisible in both themes.
+* The SOS button was announced twice by screen readers.
+
 ## [0.1.0] - 2026-12-26
 
 First implementation. Not verified on physical devices.

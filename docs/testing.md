@@ -71,10 +71,29 @@ outputs of a model and are not performance measurements.
 
 ## Physical device acceptance tests
 
-**Status: all pending manual verification.** No physical devices were
-available when this release was prepared. Do not treat device-to-device
-communication as working until these have been run and the table at the end
-has been filled in.
+**Status: tests A–E are pending.** Only one phone has been available, and
+they need two or three. Do not treat device-to-device communication as
+working until these have been run and the table at the end has been filled in.
+
+### Single-phone check, 2026-12-26
+
+Samsung Galaxy A52s (SM-A528B), Android 14, debug build. No second phone was
+involved, so nothing here shows that two phones can find each other or
+exchange a message.
+
+| Checked | Result |
+|---|---|
+| Onboarding, identity, permission grants | works |
+| Foreground service, type `connectedDevice` | runs |
+| Advertising and discovery accepted by Play services | works after a fix: discovery first failed with 8034 because `neverForLocation` was not declared |
+| Discovery cycles with the phone locked | seen over about two minutes; not a long-run test |
+| Mesh restarts after the app is updated | works |
+| Force-stop, then reopen | same device id, alert kept, mesh resumed |
+| Main screens, light and dark theme, Bengali settings screen | render; contrast faults found and fixed |
+| Crashes | none seen |
+
+Not checked: Bluetooth being turned on while the mesh is running, reboot, QR
+scanning with the camera, obtaining a location, battery use, release build.
 
 ### Preparation
 

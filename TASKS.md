@@ -20,9 +20,9 @@ Last updated: 2026-12-26
 
 - [x] Transport abstraction (`MeshTransport`)
 - [x] Simulated transport (imported by tests only)
-- [x] Kotlin Nearby Connections manager, P2P_CLUSTER — compiles; **behaviour on devices unverified**
-- [x] MethodChannel / EventChannel bridge — compiles; **unverified on devices**
-- [x] Foreground service (connectedDevice), boot receiver, process-wide Flutter engine — compiles; **unverified on devices**
+- [x] Kotlin Nearby Connections manager, P2P_CLUSTER — advertising and discovery start on one phone; **links between phones unverified**
+- [x] MethodChannel / EventChannel bridge — works on one phone; payloads unverified
+- [x] Foreground service (connectedDevice), boot receiver, process-wide Flutter engine — works on one phone; **reboot unverified**
 - [x] Permission handling per Android version (unit tested)
 - [x] Adaptive discovery scheduling, tie-break, reconnect backoff
 - [x] Kotlin unit tests (15)
@@ -41,7 +41,7 @@ Last updated: 2026-12-26
 ## Phase 4 — Security
 
 - [x] Identity generation, device id, fingerprint, signed card, QR form
-- [x] Key storage through Android Keystore-backed secure storage — **unverified on devices**
+- [x] Key storage through Android Keystore-backed secure storage — identity survives force-stop on one phone
 - [x] Peer authentication (challenge-response, reflection and stale-nonce rejection)
 - [x] Sealed payloads (X25519 + HKDF-SHA256 + XChaCha20-Poly1305)
 - [x] Envelope signatures and ordered validation
@@ -61,7 +61,7 @@ Last updated: 2026-12-26
 - [x] Network overview, topology diagram, nearby peers
 - [x] Settings, diagnostics, about and limitations
 - [x] Widget tests (11)
-- [~] Camera QR scanning, GPS, notifications — implemented against plugins, never run on a device
+- [~] Camera QR scanning, GPS — implemented against plugins, never run on a device
 
 ## Phase 6 — Simulator
 
@@ -87,7 +87,7 @@ Last updated: 2026-12-26
 
 ## Pending manual verification
 
-- [!] Physical-device acceptance tests A–E (`docs/testing.md`) — no devices were available
+- [!] Physical-device acceptance tests A–E (`docs/testing.md`) — need two or three phones; one-phone check done 2026-12-26
 - [!] `mobile/integration_test/app_test.dart` on a device or emulator
 - [!] Background behaviour across manufacturers (battery restrictions, boot restart)
 - [!] Signature-verification speed and battery use on low-end phones

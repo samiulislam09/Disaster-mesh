@@ -47,6 +47,10 @@ Implemented and unit tested in `PermissionMatrix.kt`.
 | 12 – 12L (API 31–32) | `BLUETOOTH_ADVERTISE`, `BLUETOOTH_CONNECT`, `BLUETOOTH_SCAN`, `ACCESS_FINE_LOCATION` | yes |
 | 13+ (API 33+) | `BLUETOOTH_ADVERTISE`, `BLUETOOTH_CONNECT`, `BLUETOOTH_SCAN`, `NEARBY_WIFI_DEVICES` | no |
 
+`BLUETOOTH_SCAN` and `NEARBY_WIFI_DEVICES` are declared with
+`neverForLocation`. Without it, Play services refused discovery on an Android
+14 phone with status 8034 unless location permission was also granted.
+
 `POST_NOTIFICATIONS` is requested from Android 13 for the foreground-service
 notification. `CAMERA` is requested only when scanning a contact code.
 Location permission is additionally used by the optional location features.
