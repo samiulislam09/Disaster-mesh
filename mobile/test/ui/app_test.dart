@@ -3,6 +3,7 @@ import 'package:disaster_mesh/core/services/platform_services.dart';
 import 'package:disaster_mesh/core/services/providers.dart';
 import 'package:disaster_mesh/mesh/models/delivery_state.dart';
 import 'package:disaster_mesh/mesh/protocol/constants.dart';
+import 'package:disaster_mesh/mesh/transport/simulated_transport.dart';
 import 'package:disaster_mesh/security/crypto_suite.dart';
 import 'package:disaster_mesh/security/identity.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -101,6 +102,25 @@ void main() {
     await app.tap(find.byKey(const Key('mesh-toggle')));
     expect(find.text('Google Play services is not available.'), findsWidgets);
     expect(app.container.read(meshControllerProvider).enabled, isFalse);
+    await app.dispose();
+  });
+
+  testWidgets('a refused scan is reported, not shown as a battery-saving pause', (tester) async {
+    final app = TestApp(tester);
+    await app.start(identityName: 'Rahim', onboardingDone: true);
+    final transport = app.container.read(transportProvider) as SimulatedTransport;
+
+    transport.refuseDiscovery = true;
+    await app.tap(find.byKey(const Key('mesh-toggle')));
+    expect(app.container.read(meshControllerProvider).enabled, isTrue);
+    expect(find.textContaining('Scanning for nearby phones failed'), findsOneWidget);
+    expect(find.textContaining('scan paused to save battery'), findsNothing);
+
+    // A later successful scan clears the message.
+    transport.refuseDiscovery = false;
+    await app.container.read(meshControllerProvider.notifier).engine!.scanNow();
+    await app.settle();
+    expect(find.text('Searching for nearby phones'), findsOneWidget);
     await app.dispose();
   });
 

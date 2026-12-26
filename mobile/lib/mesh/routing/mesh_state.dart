@@ -70,6 +70,7 @@ class MeshSnapshot {
     required this.discovered,
     required this.stats,
     this.lastError,
+    this.discoveryFailed = false,
   });
 
   final bool running;
@@ -79,6 +80,10 @@ class MeshSnapshot {
   final List<DiscoveredEndpoint> discovered;
   final MeshStats stats;
   final TransportError? lastError;
+
+  /// The most recent attempt to scan was refused. Distinguishes a broken scan
+  /// from the normal pause between scan windows.
+  final bool discoveryFailed;
 
   int get connectedPeers => sessions.where((s) => s.authenticated).length;
 }

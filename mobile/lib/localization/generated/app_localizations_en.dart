@@ -227,6 +227,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get meshIdle => 'On, scan paused to save battery';
 
   @override
+  String get meshScanFailed => 'Scanning for nearby phones failed. See Diagnostics in Settings.';
+
+  @override
   String get meshUnavailable => 'Mesh cannot run right now';
 
   @override

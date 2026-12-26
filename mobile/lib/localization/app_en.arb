@@ -68,6 +68,7 @@
   "meshStop": "Stop mesh",
   "meshSearching": "Searching for nearby phones",
   "meshIdle": "On, scan paused to save battery",
+  "meshScanFailed": "Scanning for nearby phones failed. See Diagnostics in Settings.",
   "meshUnavailable": "Mesh cannot run right now",
   "problemBluetoothOff": "Bluetooth is turned off. Turn it on to connect to nearby phones.",
   "problemWifiOff": "Wi-Fi is turned off. Connections still work over Bluetooth but are slower.",

@@ -495,6 +495,12 @@ abstract class AppLocalizations {
   /// **'On, scan paused to save battery'**
   String get meshIdle;
 
+  /// No description provided for @meshScanFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning for nearby phones failed. See Diagnostics in Settings.'**
+  String get meshScanFailed;
+
   /// No description provided for @meshUnavailable.
   ///
   /// In en, this message translates to:

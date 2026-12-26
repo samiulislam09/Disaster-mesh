@@ -28,6 +28,8 @@ class DashboardScreen extends ConsumerWidget {
       statusLine = l.meshUnavailable;
     } else if (transport?.discovering ?? false) {
       statusLine = l.meshSearching;
+    } else if (mesh.snapshot?.discoveryFailed ?? false) {
+      statusLine = l.meshScanFailed;
     } else {
       statusLine = l.meshIdle;
     }

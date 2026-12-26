@@ -226,6 +226,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get meshIdle => 'চালু, ব্যাটারি বাঁচাতে স্ক্যান বিরত';
 
   @override
+  String get meshScanFailed => 'কাছাকাছি ফোন খোঁজা যায়নি। সেটিংসে ডায়াগনস্টিক দেখুন।';
+
+  @override
   String get meshUnavailable => 'এই মুহূর্তে মেশ চালানো যাচ্ছে না';
 
   @override

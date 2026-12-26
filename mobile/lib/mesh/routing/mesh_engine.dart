@@ -156,6 +156,7 @@ class MeshEngine {
   bool _neighbourhoodChanged = false;
   int _lastAnnounceAt = 0;
   TransportError? _lastError;
+  bool _discoveryFailed = false;
 
   bool get running => _running;
   MeshConfig get config => _config;
@@ -186,6 +187,7 @@ class MeshEngine {
     ],
     stats: _stats.copy(),
     lastError: _lastError,
+    discoveryFailed: _discoveryFailed,
   );
 
   void _emit() {
@@ -218,7 +220,12 @@ class MeshEngine {
       ..add(transport.discoveryEvents.listen(_onDiscovery))
       ..add(transport.payloads.listen(_onPayload))
       ..add(transport.errors.listen(_onTransportError))
-      ..add(transport.statusChanges.listen((_) => _emit()));
+      ..add(
+        transport.statusChanges.listen((status) {
+          if (status.discovering) _discoveryFailed = false;
+          _emit();
+        }),
+      );
     await store.logEvent('mesh_started', _clock());
     try {
       await transport.startAdvertising(_advertisedName());
@@ -314,6 +321,7 @@ class MeshEngine {
 
   void _onTransportError(TransportError error) {
     _lastError = error;
+    if (error.kind == TransportErrorKind.discoveryFailed) _discoveryFailed = true;
     unawaited(
       store.logEvent('transport_error', _clock(), detail: '${error.kind.name}: ${error.message}'),
     );

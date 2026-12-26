@@ -105,6 +105,9 @@ class SimulatedTransport implements MeshTransport {
   @override
   TransportStatus get status => _status;
 
+  /// Test hook: refuse to scan, as Android does when a permission is missing.
+  bool refuseDiscovery = false;
+
   void _set(TransportStatus s) {
     _status = s;
     _statusChanges.add(s);
@@ -116,7 +119,14 @@ class SimulatedTransport implements MeshTransport {
   @override
   Future<void> stopAdvertising() async => _set(_status.copyWith(advertising: false));
   @override
-  Future<void> startDiscovery() async => _set(_status.copyWith(discovering: true));
+  Future<void> startDiscovery() async {
+    if (refuseDiscovery) {
+      _errors.add(const TransportError(TransportErrorKind.discoveryFailed, 'refused by test'));
+      return;
+    }
+    _set(_status.copyWith(discovering: true));
+  }
+
   @override
   Future<void> stopDiscovery() async => _set(_status.copyWith(discovering: false));
 
