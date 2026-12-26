@@ -88,11 +88,12 @@ exchange a message.
 | Advertising and discovery accepted by Play services | works after a fix: discovery first failed with 8034 because `neverForLocation` was not declared |
 | Discovery cycles with the phone locked | seen over about two minutes; not a long-run test |
 | Mesh restarts after the app is updated | works |
+| App started with Bluetooth off, then Bluetooth turned on with the app open and untouched | warning shown, then advertising and discovery started without user action |
 | Force-stop, then reopen | same device id, alert kept, mesh resumed |
 | Main screens, light and dark theme, Bengali settings screen | render; contrast faults found and fixed |
 | Crashes | none seen |
 
-Not checked: Bluetooth being turned on while the mesh is running, reboot, QR
+Not checked: Bluetooth changing while the app is in the background, reboot, QR
 scanning with the camera, obtaining a location, battery use, release build.
 
 ### Preparation
