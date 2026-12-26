@@ -162,8 +162,10 @@ class NearbyManager(context: Context) {
     // ------------------------------------------------------------ advertising
 
     suspend fun startAdvertising(name: String): Boolean {
-        preflight()?.let { emit(it); return false }
+        // Before the preflight, so that a start refused because Bluetooth is
+        // off still notices when it is turned on.
         watchRadios()
+        preflight()?.let { emit(it); return false }
         localName = name
         return try {
             client.startAdvertising(
@@ -193,8 +195,10 @@ class NearbyManager(context: Context) {
     // -------------------------------------------------------------- discovery
 
     suspend fun startDiscovery(): Boolean {
-        preflight()?.let { emit(it); return false }
+        // Before the preflight, so that a start refused because Bluetooth is
+        // off still notices when it is turned on.
         watchRadios()
+        preflight()?.let { emit(it); return false }
         return try {
             client.startDiscovery(
                 SERVICE_ID,
