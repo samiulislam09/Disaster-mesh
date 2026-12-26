@@ -233,6 +233,8 @@ void main() {
 
     final hold = find.byKey(const Key('sos-hold'));
     await app.reveal(hold);
+    // Announced once by a screen reader, not once per nested text.
+    expect(find.bySemanticsLabel('Hold to send SOS'), findsOneWidget);
 
     // Short press: released after half a second.
     var gesture = await tester.startGesture(tester.getCenter(hold));

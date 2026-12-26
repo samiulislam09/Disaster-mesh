@@ -62,40 +62,43 @@ class _HoldToConfirmButtonState extends State<HoldToConfirmButton>
         onTapDown: (_) => _start(),
         onTapUp: (_) => _cancel(),
         onTapCancel: _cancel,
-        child: AnimatedBuilder(
-          animation: _progress,
-          builder: (context, _) => Container(
-            height: 88,
-            clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.18),
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: color, width: 2),
-            ),
-            child: Stack(
-              children: [
-                FractionallySizedBox(
-                  widthFactor: _progress.value,
-                  heightFactor: 1,
-                  child: ColoredBox(color: color),
-                ),
-                Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        widget.label,
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w700,
-                          color: scheme.onSurface,
-                        ),
-                      ),
-                      Text(widget.hint, style: TextStyle(color: scheme.onSurface)),
-                    ],
+        // The label and hint are announced by the Semantics above.
+        child: ExcludeSemantics(
+          child: AnimatedBuilder(
+            animation: _progress,
+            builder: (context, _) => Container(
+              height: 88,
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.18),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: color, width: 2),
+              ),
+              child: Stack(
+                children: [
+                  FractionallySizedBox(
+                    widthFactor: _progress.value,
+                    heightFactor: 1,
+                    child: ColoredBox(color: color),
                   ),
-                ),
-              ],
+                  Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          widget.label,
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700,
+                            color: scheme.onSurface,
+                          ),
+                        ),
+                        Text(widget.hint, style: TextStyle(color: scheme.onSurface)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

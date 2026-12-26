@@ -110,7 +110,8 @@ class _SosScreenState extends ConsumerState<SosScreen> {
               for (final c in SosCategory.values)
                 ChoiceChip(
                   key: Key('sos-category-${c.name}'),
-                  avatar: Icon(sosCategoryIcon(c.code), size: 18),
+                  // The tick replaces the icon; drawn together they overlap.
+                  avatar: _category == c ? null : Icon(sosCategoryIcon(c.code), size: 18),
                   label: Text(sosCategoryLabel(l, c.code)),
                   selected: _category == c,
                   onSelected: (_) => setState(() => _category = c),

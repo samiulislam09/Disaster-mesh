@@ -38,6 +38,7 @@ class MyCodeScreen extends ConsumerWidget {
               child: QrImageView(
                 key: const Key('my-qr'),
                 data: code,
+                semanticsLabel: l.contactsMyCode,
                 size: 260,
                 errorCorrectionLevel: QrErrorCorrectLevel.M,
               ),
